@@ -1,0 +1,55 @@
+# 구글맵 "한달살기 세계여행" 목록 (2026-11-26 확인, 51곳 + 완료 2곳)
+싱가포르-Singapore
+말레이지아-페낭 Penang
+필리핀 보홀-Bohol
+태국-치앙마이 Chiang Mai
+베트남-다낭 Da Nang
+타이완-카오슝 Kaohsiung City
+일본-오키나와 Okinawa
+일본-교토 Kyoto
+일본-삿포로 Sapporo
+조지아-티빌리시 Tbilisi
+조지아-바투미 Batumi
+러시아-생피터스버그 Saint Petersburg
+체코-프라하 Prague
+오스트리아-홀스타트 Hallstatt
+헝가리-부타페스트 Budapest
+헝가리-에게르 Eger(플펭추천)
+슬로베니아-루블라냐 Ljubljana
+슬로베니아-블레드 Bled
+슬로베니아-피란 Piran (플펭추천)
+크로아티아-두브로니크 Dubrovnik
+크로아티아-스플리트 Split
+크로아티아-트로기르 Trogir
+UAE-Dubai
+크로아티아-자그레브 Zagreb
+투르키에-안탈리아 Antalya
+이집트-후루가다 Hurghada
+싸이프러스 Cyprus
+그리스-아테네 Athens
+그리스-산토리니 Santorini Fira 이야마을
+프랑스 본느-Beaune
+프랑스 디종-Dijon
+프랑스-콜마르 Colmar
+이태리-돌로미티 Dolomites
+이태리-트리에스테 Trieste(플펭추천)
+이태리-투스카니 Tuscany
+이태리-트로페아 Tropea
+이태리-포시타노Positano
+이태리-아말피Amalfi
+몰타-Malta
+영국 아일랜드-Ireland
+영국 스코트랜트-Scotland
+네델란드-암스테르담 Amsterdam
+포르투갈-포르투 Porto
+호주 시드니-Sydney
+미국-뉴욕 New York
+미국-보스턴 Boston
+미국-디트로이트 Detroit
+미국-마이애미 Miami 아이콘오브씨 크루즈
+중국-장가계 Zhangjiajie
+중국-시안 병마총 Xi'An
+인도네시아 마나도-Manado
+# Completed
+홍콩 Hong Kong
+마카오 Macao

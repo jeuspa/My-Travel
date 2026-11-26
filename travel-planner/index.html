@@ -1,0 +1,641 @@
+<title>버킷리스트 여행 예산</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Jua&display=swap">
+<style>
+/* Layout: mobile-first column. Home = next destination hero + plan checklist + budget for that trip only + "after that" carousel. Floating bottom tab bar like the user's portfolio app. */
+:root{
+  --bg:#fff9f1; --box:#ffffff; --fg:#1d2433; --muted:#6f7787; --line:#f0e8dc; --soft:#fff3e2;
+  --sea:#1fa4a8; --sea-deep:#0f7b86; --sun:#ffc145; --coral:#ff7a59; --leaf:#3bb37a; --sky1:#7fd3e8; --sky2:#ffd9a8;
+  --on-accent:#ffffff; --nav:rgba(255,255,255,.94); --shadow:0 6px 24px rgba(60,40,10,.12); --mapsea:#cdeef3; --mapland:#fff7e8; --maplandedge:#e7d6b8;
+  --f:"IBM Plex Sans KR",system-ui,-apple-system,sans-serif; --fd:"Jua","IBM Plex Sans KR",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13161f; --box:#1c2130; --fg:#f1f2f5; --muted:#a3aab8; --line:#2b3142; --soft:#262c3d;
+  --sea:#3cc4c6; --sea-deep:#5fd1d3; --sun:#ffcd5e; --coral:#ff8f72; --leaf:#5fcf96; --sky1:#1d4b63; --sky2:#5a3d4a;
+  --on-accent:#13161f; --nav:rgba(28,33,48,.94); --mapsea:#16364a; --mapland:#27304a; --maplandedge:#3a4563; --shadow:0 6px 24px rgba(0,0,0,.45); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13161f; --box:#1c2130; --fg:#f1f2f5; --muted:#a3aab8; --line:#2b3142; --soft:#262c3d;
+  --sea:#3cc4c6; --sea-deep:#5fd1d3; --sun:#ffcd5e; --coral:#ff8f72; --leaf:#5fcf96; --sky1:#1d4b63; --sky2:#5a3d4a;
+  --on-accent:#13161f; --nav:rgba(28,33,48,.94); --mapsea:#16364a; --mapland:#27304a; --maplandedge:#3a4563; --shadow:0 6px 24px rgba(0,0,0,.45); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:560px;margin:0 auto;padding-block:14px calc(110px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+.view,.stack{display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px}
+.top h1{margin:0;font-family:var(--fd);font-weight:400;font-size:1.45rem}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:.82rem;font-weight:600;padding:4px 10px;border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--box);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.box{background:var(--box);border-radius:22px;padding:18px;min-width:0}
+.box-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.box-head h2{margin:0;font-family:var(--fd);font-weight:400;font-size:1.15rem}
+.k{font-size:.8rem;color:var(--muted)}
+.link{border:0;background:none;color:var(--sea-deep);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;padding:2px 0;text-decoration:none}
+/* hero */
+.hero{position:relative;border-radius:26px;overflow:hidden;padding:20px 20px 18px;background:linear-gradient(170deg,var(--sky1) 0%,var(--sky2) 70%);color:#1d2433;min-height:250px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.hero svg.scene{position:absolute;inset:auto 0 0 0;width:100%;height:120px}
+.hero .eyebrow{position:relative;font-size:.82rem;font-weight:600;background:rgba(255,255,255,.75);padding:3px 10px;border-radius:99px;align-self:flex-start;color:#1d2433}
+.hero h2{position:relative;margin:6px 0 0;font-family:var(--fd);font-weight:400;font-size:2.4rem;line-height:1.1;color:#1d2433}
+.hero .en{position:relative;font-size:.9rem;color:#3b4456}
+.hero .chips{position:relative;display:flex;gap:6px;flex-wrap:wrap}
+.hero .chip{background:rgba(255,255,255,.88);color:#1d2433;border:0;font:inherit;font-size:.8rem;font-weight:600;padding:5px 11px;border-radius:99px}
+.hero .dday{position:absolute;right:18px;top:18px;background:var(--coral);color:#fff;font-family:var(--fd);font-size:1.15rem;padding:6px 12px;border-radius:14px;transform:rotate(4deg)}
+.hero button.chip{cursor:pointer}
+.hero.photo{background-size:cover;background-position:center;min-height:300px}
+.hero.photo h2,.hero.photo .en{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.hero .credit{position:absolute;right:12px;bottom:6px;font-size:.62rem;color:rgba(255,255,255,.85);max-width:70%;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .thumb{height:70px;border-radius:12px;background-size:cover;background-position:center;margin:-4px -4px 2px}
+.hero .tip{position:relative;font-size:.84rem;color:#1d2433;background:rgba(255,255,255,.7);border-radius:12px;padding:8px 11px}
+/* checklist */
+.progress{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-bottom:6px}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--sea),var(--leaf));border-radius:99px;transition:width .3s}
+.todo{display:flex;flex-direction:column}
+.todo label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.todo label:first-child{border-top:0}
+.todo input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);background:var(--box);display:grid;place-items:center;cursor:pointer;margin:0}
+.todo input:checked{background:var(--leaf);border-color:var(--leaf)}
+.todo input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.todo .t{font-size:.92rem}
+.todo .t small{display:block;color:var(--muted);font-size:.76rem}
+.todo input:checked+.t{color:var(--muted);text-decoration:line-through}
+.todo .when{font-size:.74rem;color:var(--sea-deep);font-weight:600;white-space:nowrap}
+/* budget */
+.btotal{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.btotal b{font-size:1.6rem;letter-spacing:-.5px;display:block}
+.save-pill{background:var(--soft);border-radius:14px;padding:8px 12px;text-align:right}
+.save-pill b{font-size:1.05rem}
+.bline{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.bline .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:.95rem;background:var(--soft)}
+.bline .n small{display:block;color:var(--muted);font-size:.76rem}
+.bline .a{font-weight:700;text-align:right}
+.bline .a small{display:block;font-weight:400;color:var(--muted);font-size:.74rem}
+form.edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+form.edit label{display:flex;flex-direction:column;gap:3px;font-size:.76rem;color:var(--muted);min-width:0}
+form.edit input{font:inherit;font-size:.9rem;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:7px 9px;width:100%}
+form.edit .btns{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+.btn{border:1px solid var(--line);background:var(--box);color:var(--fg);font:inherit;font-size:.82rem;font-weight:600;padding:6px 12px;border-radius:10px;cursor:pointer}
+.btn.primary{background:var(--sea);border-color:var(--sea);color:var(--on-accent)}
+/* after that carousel */
+.sec-title{font-family:var(--fd);font-weight:400;font-size:1.15rem;margin:6px 2px -4px;display:flex;justify-content:space-between;align-items:baseline}
+.carousel{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.mini{flex:none;width:150px;scroll-snap-align:start;border-radius:18px;padding:14px;background:var(--box);display:flex;flex-direction:column;gap:6px;min-width:0}
+.mini .no{font-size:.74rem;font-weight:700;color:var(--muted)}
+.mini b{font-family:var(--fd);font-weight:400;font-size:1.2rem;line-height:1.2}
+.mini .k{line-height:1.35}
+.months{display:grid;grid-template-columns:repeat(12,7px);gap:2px}
+.months i{width:7px;height:7px;border-radius:2px;background:var(--line)}
+.months i.on{background:var(--sun)}
+.months i.sel{outline:1.5px solid var(--fg);outline-offset:1px}
+/* route */
+.chips-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.fchip{flex:none;border:1px solid var(--line);background:var(--box);color:var(--fg);font:inherit;font-size:.82rem;padding:5px 11px;border-radius:99px;cursor:pointer}
+.fchip[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:var(--on-accent)}
+.stop{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:11px 0;position:relative}
+.stop .pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.76rem;font-weight:700;background:var(--soft);color:var(--muted);position:relative;z-index:1}
+.stop.done .pin{background:var(--leaf);color:#fff}
+.stop.now .pin{background:var(--coral);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--coral) 25%,transparent)}
+.timeline{position:relative}
+.timeline::before{content:"";position:absolute;left:15px;top:20px;bottom:20px;border-left:2px dashed var(--line)}
+.stop .nm b{font-weight:600}
+.stop .nm span{color:var(--muted);font-size:.8rem;margin-left:5px}
+.stop .nm p{margin:1px 0 0;font-size:.76rem;color:var(--muted);overflow-wrap:anywhere}
+.stop .tag{font-size:.74rem;font-weight:700;color:var(--coral)}
+.region-h{font-size:.76rem;font-weight:700;color:var(--muted);letter-spacing:.04em;margin:10px 0 0 46px}
+.gen{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:.86rem;flex-wrap:wrap}
+.gen.err{color:var(--coral)}
+.gen .spin{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--sea);animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.soon{text-align:center;padding:30px 18px;color:var(--muted)}
+.soon h2{color:var(--fg);margin:0 0 6px;font-family:var(--fd);font-weight:400;font-size:1.3rem}
+.soon .big{font-size:2.2rem;margin-bottom:6px}
+.note{font-size:.76rem;color:var(--muted);margin:0 2px}
+.empty{color:var(--muted);font-size:.9rem;text-align:center;padding:10px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(528px,calc(100% - 24px));background:var(--nav);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:26px;box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(5,1fr);padding:6px;z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:20px;color:var(--muted);text-decoration:none;font-size:.7rem;font-weight:500}
+nav.tabs a[aria-current="page"]{color:var(--fg);background:var(--soft);font-weight:700}
+nav.tabs svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* deals */
+.dealhead{background:linear-gradient(135deg,var(--sea) 0%,var(--sea-deep) 100%);color:#fff;border-radius:24px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px}
+.dealhead h2{margin:0;font-family:var(--fd);font-weight:400;font-size:1.6rem;line-height:1.15}
+.dealhead .k{color:rgba(255,255,255,.85)}
+.dealhead .route{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem}
+.dealhead .route svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2}
+.hot{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--coral) 16%,var(--box));border:1.5px solid var(--coral);border-radius:18px;padding:12px 14px;font-weight:600}
+.hot .big{font-size:1.5rem}
+.calm{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:18px;padding:12px 14px;font-size:.88rem;color:var(--muted)}
+.pricebig{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.pricebig b{font-size:1.7rem;letter-spacing:-.5px;display:block;line-height:1.1}
+.badge{display:inline-block;font-size:.76rem;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.badge.deal{background:var(--coral);color:#fff}
+.badge.good{background:color-mix(in srgb,var(--leaf) 20%,var(--box));color:var(--leaf)}
+.rangebar{position:relative;height:34px;margin:14px 4px 4px}
+.rangebar .track{position:absolute;left:0;right:0;top:12px;height:10px;border-radius:99px;background:linear-gradient(90deg,var(--leaf),var(--sun) 55%,var(--coral))}
+.rangebar .zone{position:absolute;left:0;top:8px;height:18px;border:2px dashed var(--leaf);border-radius:10px}
+.rangebar .mk{position:absolute;top:2px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.rangebar .mk i{width:4px;height:30px;border-radius:3px;background:var(--fg)}
+.rangebar .mk.best i{background:var(--coral);width:14px;height:14px;border-radius:50%;margin-top:10px;border:3px solid var(--box);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.rangelbl{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted);margin:0 2px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.facts div{background:var(--soft);border-radius:12px;padding:8px 10px;min-width:0}
+.facts b{display:block;font-size:.95rem}
+.facts span{font-size:.72rem;color:var(--muted)}
+.golinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.golinks a{flex:1 1 auto;text-align:center;text-decoration:none;border:1px solid var(--line);color:var(--fg);background:var(--box);border-radius:12px;padding:8px 10px;font-size:.82rem;font-weight:600}
+.golinks a:hover{border-color:var(--sea)}
+.hist{margin-top:10px;border-top:1px solid var(--line)}
+.hist div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:7px 0;font-size:.8rem;border-bottom:1px solid var(--line);align-items:center}
+.hist div:last-child{border-bottom:0}
+.hist .src{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+form.logp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:6px;margin-top:10px}
+form.logp input{font:inherit;font-size:.85rem;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:7px 9px;width:100%;min-width:0}
+.thr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.dealstrip{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--fg);background:var(--box);border-radius:18px;padding:12px 14px}
+.dealstrip.on{background:color-mix(in srgb,var(--coral) 14%,var(--box));border:1.5px solid var(--coral)}
+.dealstrip .ic{font-size:1.4rem}
+.dealstrip small{display:block;color:var(--muted);font-size:.76rem}
+.dealstrip .go{margin-left:auto;color:var(--sea-deep);font-weight:700;font-size:.84rem;white-space:nowrap}
+/* food (stage 3) */
+.foodhead{background:linear-gradient(135deg,var(--coral) 0%,var(--sun) 100%);color:#2a1a08;border-radius:24px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:4px}
+.foodhead h2{margin:0;font-family:var(--fd);font-weight:400;font-size:1.6rem;line-height:1.15}
+.foodhead .k{color:rgba(42,26,8,.75)}
+.mapbox{padding:0;overflow:hidden;position:relative}
+.map{display:block;width:100%;height:320px;background:var(--mapsea);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.map.drag{cursor:grabbing}
+.map .land{fill:var(--mapland);stroke:var(--maplandedge);vector-effect:non-scaling-stroke;stroke-width:1}
+.map .lbl{fill:var(--muted);opacity:.85;font-family:var(--f);font-weight:600;paint-order:stroke;stroke:var(--mapland);stroke-linejoin:round}
+.map .pin{cursor:pointer}
+.map .pin circle{stroke:#fff;vector-effect:non-scaling-stroke;stroke-width:2}
+.map .pin text{fill:#fff;font-family:var(--f);font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.map .pin.sel circle{stroke:var(--fg);stroke-width:3}
+.map .me circle{fill:var(--sea);stroke:#fff;vector-effect:non-scaling-stroke;stroke-width:3}
+.map .me .halo{fill:var(--sea);opacity:.18;stroke:none}
+.mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.mapctl button{width:34px;height:34px;border-radius:11px;border:0;background:var(--box);color:var(--fg);font:inherit;font-size:1.05rem;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
+.maphint{position:absolute;left:10px;bottom:8px;right:10px;display:flex;justify-content:space-between;gap:8px;font-size:.7rem;color:var(--muted);pointer-events:none}
+.maphint span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--box) 85%,transparent);padding:2px 8px;border-radius:99px}
+.fcard{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.fcard:first-child{border-top:0;padding-top:4px}
+.fcard.sel{background:linear-gradient(90deg,var(--soft),transparent);margin:0 -18px;padding-left:18px;padding-right:18px}
+.fcard .no{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.8rem}
+.fcard h3{margin:0;font-size:1rem;font-weight:700;line-height:1.3}
+.fcard h3 small{font-weight:400;color:var(--muted);font-size:.78rem;margin-left:4px}
+.fcard .meta{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 6px;font-size:.74rem}
+.fcard .meta span{background:var(--soft);border-radius:99px;padding:2px 8px;color:var(--muted);font-weight:600}
+.fcard .meta span.loc{background:color-mix(in srgb,var(--leaf) 18%,var(--box));color:var(--leaf)}
+.fcard .meta span.ai{background:color-mix(in srgb,var(--sun) 30%,var(--box));color:#8a5a00}
+.fcard p{margin:0;font-size:.86rem}
+.fcard .dish{font-weight:600;margin-bottom:2px}
+.fcard .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.fcard .acts .btn{padding:5px 10px}
+.fcard .acts .btn.on{background:var(--sun);border-color:var(--sun);color:#2a1a08}
+.fcard .acts .btn.been{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.fcard .acts a.btn{text-decoration:none}
+.askrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1 id="greet">어디로 떠나볼까요?</h1>
+    <div class="seg" role="group" aria-label="통화"><button type="button" id="curKrw" aria-pressed="true">₩</button><button type="button" id="curUsd" aria-pressed="false">$</button></div>
+  </div>
+
+  <!-- HOME -->
+  <section class="view" data-view="home">
+    <div id="hero"></div>
+    <div id="dealStrip"></div>
+    <div id="foodStrip"></div>
+    <div class="box" id="planBox"></div>
+    <div class="box" id="budgetBox"></div>
+    <h2 class="sec-title"><span>그다음 여행지</span><a class="link" href="#route">전체 여정 ›</a></h2>
+    <div class="carousel" id="after"></div>
+  </section>
+
+  <!-- ROUTE -->
+  <section class="view" data-view="route" hidden>
+    <div class="box">
+      <div class="box-head"><h2>한달살기 세계여행</h2><span class="k" id="routeCount"></span></div>
+      <div class="chips-row" id="monthChips" role="group" aria-label="가기 좋은 달"></div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <section class="view" data-view="deals" hidden><div class="stack" id="dealsView"><div class="box empty">불러오는 중이에요…</div></div></section>
+  <section class="view" data-view="food" hidden><div class="stack" id="foodView"><div class="box empty">불러오는 중이에요…</div></div></section>
+
+  <section class="view" data-view="more" hidden>
+    <div class="box"><div class="box-head"><h2>환율</h2></div><div class="k" id="fxText"></div></div>
+    <div class="box"><div class="box-head"><h2>다녀온 곳</h2></div><div id="doneList" class="k"></div></div>
+    <p class="note">경비는 1인 기준 추정치예요. 다음 여행지만 항목별로 미리 채워 두고, 나머지는 그 여행이 다가오면 채워요. 2단계에서 실제 최저가로 바뀌어요.</p>
+  </section>
+  <p class="note" id="status"></p>
+</div>
+
+<nav class="tabs" aria-label="메뉴">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
+  <a href="#route" data-tab="route"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h6"/></svg>여정</a>
+  <a href="#deals" data-tab="deals"><svg viewBox="0 0 24 24"><path d="M2 16l20-7-20-7 4 7-4 7z"/></svg>최저가</a>
+  <a href="#food" data-tab="food"><svg viewBox="0 0 24 24"><path d="M7 2v9M4 2v5a3 3 0 0 0 6 0V2M7 11v11M17 2c-2 2-3 5-3 8h3v12"/></svg>맛집</a>
+  <a href="#more" data-tab="more"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>더보기</a>
+</nav>
+
+<script>
+const REGIONS={sea:"동남아",ea:"동아시아",ceu:"중·동유럽",med:"지중해·중동",weu:"서유럽",am:"미주·오세아니아"};
+const DEFAULT_TODO=[
+ {t:"출발 날짜 정하기",w:"지금"},{t:"항공권 최저가 알림 켜기",w:"지금",s:"2단계에서 연결돼요"},{t:"항공권 예약",w:"6~8주 전"},{t:"한 달 숙소 예약",w:"4~6주 전",s:"월 단위 할인 숙소 위주로"},
+ {t:"입국 요건 확인",w:"4주 전"},{t:"여행자 보험 가입",w:"2주 전"},{t:"현지 유심·eSIM 준비",w:"1주 전"},{t:"가 보고 싶은 곳·맛집 담기",w:"1주 전",s:"3단계에서 추천해 드려요"}];
+const ICONS={flight:"✈️",rent:"🏠",food:"🍜",move:"🛵",fun:"🎟️",etc:"📱",living:"🧺"};
+let places=[],db=null,canWrite=true,editingBudget=false,monthFilter=0,fx=1450,cur="krw";
+let sampler=null,gen={id:null,state:"idle",msg:""},genCtl=null;const autoTried=new Set();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=Number(v);return isFinite(n)&&n>=0?n:0};
+const usd=n=>"$"+Math.round(n).toLocaleString("en-US");
+const krwS=n=>(Math.round(n*fx/1000)*1000).toLocaleString("ko-KR")+"원";
+const money=n=>cur==="krw"?krwS(n):usd(n);
+const other=n=>cur==="krw"?usd(n):krwS(n);
+const byId=id=>places.find(x=>x.id===id);
+const sorted=()=>[...places].filter(p=>p.status!=="done"||true).sort((a,b)=>(a.order??999)-(b.order??999));
+function nextPlace(){return sorted().find(p=>p.status!=="done"&&(p.order??0)>0&&num(p.rent)>0)}
+const strip=p=>`<div class="months" role="img" aria-label="추천 시기 ${(p.bestMonths||[]).join(", ")}월">${Array.from({length:12},(_,i)=>`<i class="${(p.bestMonths||[]).includes(i+1)?"on":""} ${monthFilter===i+1?"sel":""}"></i>`).join("")}</div>`;
+const rangeLabel=m=>{if(!m||!m.length)return "언제든";const s=[...m];return s.length<=3?s.join("·")+"월":`${s[0]}~${s[s.length-1]}월`};
+function budgetOf(p){
+  if(Array.isArray(p.budget)&&p.budget.length)return p.budget;
+  return [{k:"flight",label:"이동",amt:num(p.flight),sub:"이전 여행지에서"},{k:"rent",label:"한 달 숙소",amt:num(p.rent)},{k:"living",label:"한 달 생활비",amt:num(p.living),sub:"식비·교통·관광"}];
+}
+function monthsUntil(m){if(!/^\d{4}-\d{2}$/.test(m||""))return null;const n=new Date();const [y,mm]=m.split("-").map(Number);return Math.max(1,(y-n.getFullYear())*12+(mm-1-n.getMonth()))}
+function dday(m){if(!/^\d{4}-\d{2}$/.test(m||""))return null;const [y,mm]=m.split("-").map(Number);const d=new Date(y,mm-1,1);return Math.ceil((d-new Date())/864e5)}
+
+function scene(){return `<svg class="scene" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+  <circle cx="320" cy="40" r="26" fill="#ffc145"/>
+  <path d="M0 70 Q60 40 120 66 T240 60 T400 58 V120 H0Z" fill="#3bb37a" opacity=".55"/>
+  <path d="M0 88 Q50 76 100 86 T200 84 T300 86 T400 82 V120 H0Z" fill="#1fa4a8"/>
+  <path d="M0 100 Q50 92 100 100 T200 98 T300 100 T400 96 V120 H0Z" fill="#0f7b86"/>
+  <path d="M40 96 q10 -4 20 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><path d="M250 104 q10 -4 20 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
+</svg>`}
+
+function render(){
+  $("#curKrw").setAttribute("aria-pressed",cur==="krw");$("#curUsd").setAttribute("aria-pressed",cur==="usd");
+  const all=sorted(), np=nextPlace();
+  // hero
+  if(!np){$("#hero").innerHTML=`<div class="box empty">${places.length?"여정을 모두 다녀왔어요! 🎉":"여행지를 불러오는 중이에요."}</div>`;$("#planBox").innerHTML="";$("#budgetBox").innerHTML="";$("#after").innerHTML="";}
+  else{
+    const dd=dday(np.month), prev=byId(np.from);
+    const ph=np.photo&&typeof np.photo.url==="string"&&np.photo.url.startsWith("/_blob/")?np.photo:null;
+    $("#hero").innerHTML=`<div class="hero ${ph?"photo":""}" ${ph?`style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55)),url('${esc(ph.url)}')"`:""}>${ph?"":scene()}${ph&&ph.credit?`<span class="credit">📷 ${esc(ph.credit)}</span>`:""}
+      ${dd!==null?`<div class="dday">${dd>0?"D-"+dd:"떠나는 달!"}</div>`:""}
+      <div><span class="eyebrow">다음 여행지 · #${np.order+1} · ${esc(REGIONS[np.region]||"")}</span>
+      <h2>${esc(np.name)}</h2><div class="en">${esc(np.en)}, ${esc(np.country)} · 한 달 살기</div></div>
+      <div class="chips"><span class="chip">추천 시기 ${rangeLabel(np.bestMonths)}</span>
+        ${canWrite?`<label class="chip" style="display:inline-flex;gap:6px;align-items:center">출발 <input id="monthInput" type="month" value="${esc(np.month||"")}" style="border:0;background:transparent;font:inherit;color:inherit;width:8.6em"></label>`:`<span class="chip">출발 ${esc(np.month||"미정")}</span>`}
+        <span class="chip">${esc(prev?.name||"싱가포르")}에서 출발</span></div>
+      ${np.tip?`<div class="tip">💡 ${esc(np.tip)}</div>`:""}
+    </div>`;
+    // plan
+    const todo=(np.checklist&&np.checklist.length?np.checklist:DEFAULT_TODO.map(x=>({...x,d:false})));
+    const done=todo.filter(x=>x.d).length;
+    const running=gen.state==="running"&&gen.id===np.id;
+    const genBar=running?`<div class="gen"><span class="spin" aria-hidden="true"></span><span>Claude가 ${esc(np.name)} 맞춤 계획과 경비를 짜고 있어요…</span><button type="button" class="link" id="genStop">멈추기</button></div>`
+      :(gen.id===np.id&&gen.state==="error"?`<div class="gen err">${esc(gen.msg)}</div>`:"");
+    const by=np.planBy?`<span class="k">${np.planBy==="claude"?"✨ Claude 맞춤 추천":"✨ 맞춤 추천"}</span>`:`<span class="k">기본 체크리스트</span>`;
+    $("#planBox").innerHTML=`${genBar}<div class="box-head"><h2>준비 계획</h2><span class="k">${done}/${todo.length} 완료</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-6px 0 10px;flex-wrap:wrap">${by}${sampler&&canWrite&&!running?`<button type="button" class="link" id="genBtn">${np.planBy?"추천 다시 받기":"✨ 맞춤 추천 받기"}</button>`:""}</div>
+      <div class="progress"><span style="width:${todo.length?done/todo.length*100:0}%"></span></div>
+      <div class="todo">${todo.map((x,i)=>`<label><input type="checkbox" id="todo-${i}" data-todo="${i}" ${x.d?"checked":""} ${canWrite?"":"disabled"}><span class="t">${esc(x.t)}${x.s?`<small>${esc(x.s)}</small>`:""}</span><span class="when">${esc(x.w||"")}</span></label>`).join("")}</div>
+      ${canWrite?`<div style="display:flex;justify-content:flex-end;margin-top:8px"><button type="button" class="btn" id="doneTrip">다녀왔어요 → 다음 여행지로</button></div>`:""}`;
+    // budget
+    const lines=budgetOf(np), sub=lines.reduce((a,x)=>a+num(x.amt),0), buf=sub*num(np.bufferPct??10)/100, total=sub+buf;
+    const mu=monthsUntil(np.month), remaining=Math.max(0,total-num(np.saved));
+    $("#budgetBox").innerHTML=`<div class="box-head"><h2>예상 경비</h2>${canWrite?`<button type="button" class="link" id="editBudget">${editingBudget?"닫기":"수정"}</button>`:""}</div>
+      <div class="btotal"><div><span class="k">${esc(np.name)} 한 달 · 1인</span><b>${money(total)}</b><span class="k">${other(total)}</span></div>
+      <div class="save-pill"><span class="k">${mu?`출발까지 ${mu}개월, 매달`:"출발 월을 정하면 계산돼요"}</span><b style="display:block">${mu?money(remaining/mu):"-"}</b>${num(np.saved)?`<span class="k">모은 돈 ${money(num(np.saved))}</span>`:""}</div></div>
+      ${lines.map(x=>`<div class="bline"><span class="ic" aria-hidden="true">${ICONS[x.k]||"•"}</span><span class="n">${esc(x.label)}${x.sub?`<small>${esc(x.sub)}</small>`:""}</span><span class="a">${money(num(x.amt))}<small>${other(num(x.amt))}</small></span></div>`).join("")}
+      <div class="bline"><span class="ic" aria-hidden="true">🛟</span><span class="n">예비비 ${num(np.bufferPct??10)}%</span><span class="a">${money(buf)}<small>${other(buf)}</small></span></div>
+      ${editingBudget?`<form class="edit" id="budgetForm">${lines.map((x,i)=>`<label>${esc(x.label)} (USD)<input id="b-${i}" name="b${i}" type="number" min="0" step="any" inputmode="decimal" value="${num(x.amt)}"></label>`).join("")}<label>예비비 %<input id="b-buf" name="buf" type="number" min="0" step="1" value="${num(np.bufferPct??10)}"></label><label>모은 돈 (USD)<input id="b-saved" name="saved" type="number" min="0" step="any" value="${num(np.saved)}"></label><div class="btns"><button type="submit" class="btn primary">저장</button></div></form>`:""}
+      ${np.budgetNote?`<p class="k" style="margin:10px 0 0">${esc(np.budgetNote)}</p>`:""}`;
+    if(sampler&&canWrite&&!np.planBy&&!autoTried.has(np.id)&&gen.state!=="running"){autoTried.add(np.id);setTimeout(()=>generate(np.id),0)}
+    // after
+    const after=all.filter(p=>p.status!=="done"&&(p.order??0)>(np.order??0)).slice(0,6);
+    $("#after").innerHTML=after.map(p=>`<div class="mini">${p.photo&&String(p.photo.url||"").startsWith("/_blob/")?`<div class="thumb" style="background-image:url('${esc(p.photo.url)}')"></div>`:""}<span class="no">#${p.order+1} · ${esc(p.country)}</span><b>${esc(p.name)}</b>${strip(p)}<span class="k">추천 ${rangeLabel(p.bestMonths)}</span></div>`).join("");
+  }
+  // route
+  const list=all.filter(p=>!monthFilter||(p.bestMonths||[]).includes(monthFilter));
+  $("#routeCount").textContent=monthFilter?`${monthFilter}월 추천 ${list.length}곳`:`${all.filter(p=>p.status!=="done"&&(p.order??0)>0).length}곳 남음`;
+  let h="",lastR="";
+  for(const p of list){
+    if(p.region!==lastR&&!monthFilter){h+=`<div class="region-h">${esc(REGIONS[p.region]||"")}</div>`;lastR=p.region}
+    const isNow=np&&p.id===np.id, isDone=p.status==="done"||(p.order===0);
+    h+=`<div class="stop ${isDone?"done":""} ${isNow?"now":""}"><span class="pin">${isDone?"✓":(p.order??0)+1}</span>
+      <div class="nm"><b>${esc(p.name)}</b><span>${esc(p.country)}</span>${p.note?`<p>${esc(p.note)}</p>`:""}</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${isNow?'<span class="tag">다음 여행지</span>':""}${strip(p)}</div></div>`;
+  }
+  $("#timeline").innerHTML=h||`<div class="empty">이 달에 추천하는 곳이 없어요.</div>`;
+  renderDeals(np);
+  renderFood(np);
+  $("#fxText").textContent=`US$1 = ₩${fx.toLocaleString("ko-KR")} 기준으로 원화를 계산해요.`;
+  const dn=places.filter(p=>p.status==="done");
+  $("#doneList").innerHTML=dn.length?dn.map(p=>`${esc(p.name)}${canWrite&&p.order!==undefined&&p.order<100?` <button type="button" class="link" data-undo="${esc(p.id)}">되돌리기</button>`:""}`).join(" · "):"아직 없어요.";
+}
+
+
+/* ---------- 최저가 (stage 2) ---------- */
+let dealCfg={on:false,dealPct:20},dealLogOpen="";
+const KIND={flight:{ic:"✈️",t:"항공권",unit:"편도 1인"},stay:{ic:"🏠",t:"한 달 숙소",unit:"30일 1인"}};
+function tripMonth(p){if(/^\d{4}-\d{2}$/.test(p.month||""))return p.month;const now=new Date();const m=(p.bestMonths||[])[0]||now.getMonth()+2;let y=now.getFullYear();if(m<=now.getMonth()+1)y++;return `${y}-${String(m).padStart(2,"0")}`}
+function monthName(m){const [y,mm]=m.split("-");return `${y}년 ${Number(mm)}월`}
+function dealState(d,pct){if(!d||!num(d.typical)||!d.best||!num(d.best.price))return null;const off=Math.round((1-num(d.best.price)/num(d.typical))*100);return {off,deal:off>=pct,good:off>0&&off<pct}}
+function links(kind,p,prev){
+  const m=tripMonth(p),[y,mm]=m.split("-"),from=(prev?.airport||"SIN").toLowerCase(),to=(p.airport||"").toLowerCase();
+  if(kind==="flight"){const out=[];
+    const EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    out.push(["Google 항공권",`https://www.google.com/travel/flights?q=${encodeURIComponent(`one way flights from ${from.toUpperCase()} to ${to.toUpperCase()} in ${EN[Number(mm)-1]} ${y}`)}&curr=USD`]);
+    if(to)out.push(["스카이스캐너 (한 달 보기)",`https://www.skyscanner.com.sg/transport/flights/${from}/${to}/${y.slice(2)}${mm}/?adultsv2=1&oym=${y.slice(2)}${mm}&rtn=0`]);
+    out.push(["Trip.com",`https://sg.trip.com/flights/showfarefirst?dcity=${from}&acity=${to}&ddate=${m}-05&triptype=ow&class=y&quantity=1&locale=en-SG&curr=USD`]);
+    return out}
+  const ci=`${m}-01`,d=new Date(Number(y),Number(mm)-1,31),co=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  return [["에어비앤비 월 단위",`https://www.airbnb.com/s/${encodeURIComponent(p.en||p.name)}/homes?checkin=${ci}&checkout=${co}&adults=1&price_filter_num_nights=30`],
+          ["아고다 장기숙박",`https://www.agoda.com/search?textToSearch=${encodeURIComponent(p.en||p.name)}&checkIn=${ci}&los=30&adults=1&rooms=1`]];
+}
+function rangeBar(d,pct){
+  const lo=num(d.low)||num(d.typical)*.6,hi=Math.max(num(d.high)||num(d.typical)*1.5,num(d.best?.price)||0,lo+1),pos=v=>Math.min(100,Math.max(0,(v-lo)/(hi-lo)*100));
+  const thr=num(d.typical)*(1-pct/100);
+  return `<div class="rangebar" role="img" aria-label="최저 ${usd(lo)}부터 최고 ${usd(hi)}까지, 평소 ${usd(num(d.typical))}${d.best?`, 찾은 최저가 ${usd(num(d.best.price))}`:""}">
+    <div class="track"></div><div class="zone" style="width:${pos(thr)}%" title="알림 구간"></div>
+    <div class="mk" style="left:${pos(num(d.typical))}%"><i></i></div>
+    ${d.best&&num(d.best.price)?`<div class="mk best" style="left:${pos(num(d.best.price))}%"><i></i></div>`:""}</div>
+    <div class="rangelbl"><span>${money(lo)}</span><span>▮ 평소 · ● 최저가</span><span>${money(hi)}</span></div>`;
+}
+function dealCard(kind,p,prev,pct){
+  const d=(p.deals||{})[kind]||{},st=dealState(d,pct),K=KIND[kind];
+  const badge=st?(st.deal?`<span class="badge deal">평소보다 ${st.off}% 싸요!</span>`:st.good?`<span class="badge good">평소보다 ${st.off}% 저렴</span>`:`<span class="badge">평소 수준</span>`):`<span class="badge">아직 검색 전</span>`;
+  const hist=(Array.isArray(d.history)?d.history:[]).slice(-6).reverse();
+  return `<div class="box"><div class="box-head"><h2>${K.ic} ${K.t}</h2>${badge}</div>
+    <div class="pricebig"><div><span class="k">지금 찾은 최저가 · ${K.unit}</span><b>${d.best&&num(d.best.price)?money(num(d.best.price)):"-"}</b>${d.best&&num(d.best.price)?`<span class="k">${other(num(d.best.price))}</span>`:""}</div>
+      <div style="text-align:right"><span class="k">평소 가격</span><b style="font-size:1.1rem">${num(d.typical)?money(num(d.typical)):"-"}</b><span class="k">${num(d.typical)?other(num(d.typical)):""}</span></div></div>
+    ${d.best?.src?`<p class="k" style="margin:6px 0 0">📍 ${esc(d.best.src)}${d.best.note?` · ${esc(d.best.note)}`:""}</p>`:""}
+    ${num(d.typical)?rangeBar(d,pct):""}
+    <div class="golinks">${links(kind,p,prev).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>
+    ${hist.length?`<div class="hist">${hist.map(h=>`<div><span class="k">${esc(String(h.at||"").slice(5,10).replace("-","/"))}</span><span class="src">${esc(h.src||"")}${h.by==="me"?" · 직접 기록":""}</span><b>${money(num(h.price))}</b></div>`).join("")}</div>`:""}
+    ${canWrite?(dealLogOpen===kind?`<form class="logp" data-log="${kind}"><input name="price" type="number" min="1" step="any" inputmode="decimal" placeholder="가격 (USD)" required aria-label="찾은 가격 USD"><input name="src" maxlength="60" placeholder="어디서? 예: AirAsia 1/8" aria-label="출처"><button class="btn primary" type="submit">기록</button></form>`:`<div style="text-align:right;margin-top:8px"><button type="button" class="link" data-logopen="${kind}">+ 내가 찾은 가격 기록하기</button></div>`):""}
+  </div>`;
+}
+function renderDeals(np){
+  const el=$("#dealsView"),strip=$("#dealStrip");if(!el)return;
+  if(!np){el.innerHTML=`<div class="box empty">다음 여행지가 정해지면 여기서 최저가를 찾아드려요.</div>`;strip.innerHTML="";return}
+  const prev=byId(np.from),pct=num(dealCfg.dealPct)||20,on=!!dealCfg.on,dl=np.deals||{};
+  const fs=dealState(dl.flight,pct),ss=dealState(dl.stay,pct),hot=[fs?.deal&&["항공권",fs.off],ss?.deal&&["한 달 숙소",ss.off]].filter(Boolean);
+  const checked=dl.checkedAt?new Date(dl.checkedAt):null;
+  // home strip
+  if(on&&(fs||ss)){const bestOff=Math.max(fs?.off??-99,ss?.off??-99);
+    strip.innerHTML=`<a class="dealstrip ${hot.length?"on":""}" href="#deals"><span class="ic" aria-hidden="true">${hot.length?"🔥":"🔎"}</span><span>${hot.length?`<b>${esc(np.name)} ${hot.map(h=>`${h[0]} ${h[1]}%`).join(" · ")} 싸요!</b>`:`<b>${esc(np.name)} 최저가 확인 중</b>`}<small>${dl.flight?.best?`항공 ${money(num(dl.flight.best.price))}`:""}${dl.stay?.best?` · 숙소 ${money(num(dl.stay.best.price))}/월`:""}${bestOff>0&&!hot.length?` · 평소보다 최대 ${bestOff}% 저렴`:""}</small></span><span class="go">보기 ›</span></a>`}
+  else strip.innerHTML=on?"":`<a class="dealstrip" href="#deals"><span class="ic" aria-hidden="true">✈️</span><span><b>${esc(np.name)} 최저가 찾기</b><small>켜 두면 Claude가 매일 항공권과 한 달 숙소를 찾아봐요</small></span><span class="go">켜기 ›</span></a>`;
+  el.innerHTML=`<div class="dealhead"><span class="k">최저가 찾기 · 다음 여행지만</span><h2>${esc(np.name)}</h2>
+      <div class="route"><span>${esc(prev?.name||"싱가포르")} ${esc(prev?.airport||"SIN")}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l20-7-20-7 4 7-4 7z"/></svg><span>${esc(np.airport||"")} · ${monthName(tripMonth(np))}</span></div></div>
+    <div class="box"><div class="box-head" style="margin-bottom:6px"><h2>🔔 최저가 찾기</h2>
+      ${canWrite?`<button type="button" class="seg" id="dealToggle" role="switch" aria-checked="${on}" style="border:0;cursor:pointer;padding:3px"><span style="padding:4px 12px;border-radius:8px;font-weight:700;font-size:.82rem;${on?"background:var(--sea);color:var(--on-accent)":"color:var(--muted)"}">${on?"켜짐":"꺼짐"}</span></button>`:`<span class="k">${on?"켜짐":"꺼짐"}</span>`}</div>
+      <p class="k" style="margin:0">${on?`Claude가 매일 아침(싱가포르 시간) 항공권과 한 달 숙소를 검색해서 여기 띄워 드려요. 평소 가격보다 ${pct}% 이상 싸면 빨간 배지로 알려 드려요.`:"켜면 Claude가 매일 이 여행지의 항공권과 한 달 숙소를 검색해서, 평소 가격보다 확실히 싼 게 있는지 알려 드려요."}</p>
+      ${on?`<div class="thr" style="margin-top:10px"><span class="k">알림 기준</span>${[10,20,30].map(v=>`<button type="button" class="fchip" data-pct="${v}" aria-pressed="${pct===v}" ${canWrite?"":"disabled"}>${v}% 이상 싸면</button>`).join("")}</div>`:""}
+      ${checked?`<p class="k" style="margin:8px 0 0">마지막 검색: ${checked.toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}${dl.checkedBy==="claude"?" · Claude":""}</p>`:""}</div>
+    ${on?(hot.length?`<div class="hot"><span class="big" aria-hidden="true">🔥</span><span>평소보다 ${hot.map(h=>`${h[0]} ${h[1]}%`).join(", ")} 싸요! 아래 링크에서 원하는 날짜 가격을 확인해 보세요.</span></div>`:(fs||ss)?`<div class="calm"><span aria-hidden="true">🙂</span><span>아직 평소보다 ${pct}% 이상 싼 가격은 없어요. 매일 다시 찾아볼게요.</span></div>`:""):""}
+    ${dealCard("flight",np,prev,pct)}${dealCard("stay",np,prev,pct)}
+    ${dl.summary?`<div class="box"><div class="box-head"><h2>💬 Claude 한마디</h2></div><p style="margin:0;font-size:.9rem">${esc(dl.summary)}</p></div>`:""}
+    <p class="note">가격은 검색 시점의 공개 시세라 실제 결제 금액과 다를 수 있어요. 항공권은 편도 1인, 숙소는 30일 1인 기준(USD)이에요.</p>`;
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="dealToggle"){dealCfg={...dealCfg,on:!dealCfg.on};render();saveCfg({on:dealCfg.on,...(dealCfg.on?{onSince:new Date().toISOString()}:{})});return}
+  if(b.dataset.pct){dealCfg={...dealCfg,dealPct:Number(b.dataset.pct)};render();saveCfg({dealPct:dealCfg.dealPct});return}
+  if(b.dataset.logopen){dealLogOpen=b.dataset.logopen;render();setTimeout(()=>document.querySelector(`form[data-log] input`)?.focus(),0);return}
+});
+document.addEventListener("submit",e=>{const f=e.target.closest("form[data-log]");if(!f)return;e.preventDefault();const np=nextPlace();if(!np)return;
+  const kind=f.dataset.log,fd=new FormData(f),price=num(fd.get("price"));if(!price)return;
+  const dl=JSON.parse(JSON.stringify(np.deals||{})),d=dl[kind]||{},entry={at:new Date().toISOString(),price,src:String(fd.get("src")||"직접 찾음").slice(0,60),by:"me"};
+  d.history=[...(Array.isArray(d.history)?d.history:[]),entry].slice(-30);
+  if(!d.best||!num(d.best.price)||price<num(d.best.price))d.best={price,src:entry.src,at:entry.at,by:"me"};
+  dl[kind]=d;dealLogOpen="";save(np.id,{deals:dl});
+});
+async function saveCfg(patch){if(!db)return;try{await db.doc("settings/deals").set({...dealCfg,...patch,updatedAt:new Date().toISOString()})}catch(_){setStatus("설정을 저장하지 못했어요.")}}
+
+
+/* ---------- 맛집 (stage 3) ---------- */
+const FCAT={hawker:["호커",'#ef6a4c'],mamak:["나시 칸다르·마막",'#d08a12'],nyonya:["뇨냐",'#b552a5'],seafood:["해산물",'#1b8f9c'],indian:["인도 음식",'#d1572a'],dessert:["디저트·음료",'#e06c93'],cafe:["카페·코피티암",'#8a6845'],local:["현지 식당",'#2f9e64']};
+const FK=1000;
+let food={place:null,items:[],map:null,land:"",view:null,sel:null,me:null,filter:"all",ask:{state:"idle",msg:"",kind:""},unsub:null,mapUnsub:null,loaded:false,err:false,drag:null};
+const fcat=c=>FCAT[c]||FCAT.local;
+function fcos(){const lat=food.map?.home?.lat??(food.items[0]?.lat)??0;return Math.cos(num(Math.abs(lat))*Math.PI/180)||1}
+function proj(lat,lng){const c=fcos();return [lng*c*FK,-lat*FK]}
+function unproj(x,y){const c=fcos();return {lat:-y/FK,lng:x/(c*FK)}}
+function km(a,b){const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r;const h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const okLL=x=>x&&isFinite(Number(x.lat))&&isFinite(Number(x.lng))&&Math.abs(x.lat)<=90&&Math.abs(x.lng)<=180;
+function safeRender(){const a=document.activeElement;if(!(a&&a.closest&&a.closest("form")))render()}
+function subFood(pid){
+  try{food.unsub?.();food.mapUnsub?.()}catch(_){}
+  food={...food,place:pid,items:[],map:null,land:"",view:null,sel:null,me:null,filter:"all",loaded:false,err:false};
+  if(!db)return;
+  food.unsub=db.collection("food").where("place","==",pid).onSnapshot(snap=>{food.items=snap.docs.map(d=>({...d.data(),id:d.id})).filter(okLL).map(x=>({...x,lat:Number(x.lat),lng:Number(x.lng)}));food.loaded=true;food.err=false;safeRender()},()=>{food.err=true;food.loaded=true;safeRender()});
+  food.mapUnsub=db.doc("maps/"+pid).onSnapshot(s=>{if(!s.exists)return;const d=s.data()||{};let rings=[];try{rings=JSON.parse(d.rings||"[]")}catch(_){}
+    food.map={home:okLL(d.home)?d.home:null,labels:(Array.isArray(d.labels)?d.labels:[]).filter(okLL),src:String(d.src||"")};
+    food.land=rings.filter(Array.isArray).map(r=>"M"+r.filter(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])).map(p=>proj(p[1],p[0]).map(v=>v.toFixed(1)).join(",")).join("L")+"Z").join("");
+    food.view=null;safeRender()},()=>{});
+}
+function fList(){
+  let L=food.items.filter(x=>food.filter==="all"||(food.filter==="saved"?x.saved:x.cat===food.filter));
+  if(food.me)L=L.map(x=>({...x,dist:km(food.me,x)})).sort((a,b)=>a.dist-b.dist);
+  else L=[...L].sort((a,b)=>(b.saved?1:0)-(a.saved?1:0)||(a.crowd==="local"?0:1)-(b.crowd==="local"?0:1)||String(a.addedAt||"").localeCompare(String(b.addedAt||"")));
+  return L;
+}
+function fitFood(pts){
+  const P=(pts&&pts.length?pts:food.items.length?food.items:(food.map?.labels||[])).map(x=>proj(x.lat,x.lng));
+  if(!P.length){food.view=null;return}
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),W=$("#fmap")?.clientWidth||360,a=320/W;
+  const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys);
+  food.view={cx:(Math.max(...xs)+Math.min(...xs))/2,cy:(Math.max(...ys)+Math.min(...ys))/2,w:Math.min(600,Math.max(8,dx*1.35,dy/a*1.5))};
+  food.view.cy+=food.view.w*a*0.03;
+}
+function drawMap(){
+  const svg=$("#fmap");if(!svg)return;
+  if(!food.view)fitFood();if(!food.view){svg.innerHTML="";return}
+  const W=svg.clientWidth||360,H=320,v=food.view,vh=v.w*H/W,u=v.w/W;
+  svg.setAttribute("viewBox",`${v.cx-v.w/2} ${v.cy-vh/2} ${v.w} ${vh}`);
+  const L=fList();
+  const lbls=(food.map?.labels||[]).map(l=>{const [x,y]=proj(l.lat,l.lng);return `<text class="lbl" x="${x}" y="${y+20*u}" font-size="${11*u}" stroke-width="${3*u}" text-anchor="middle">${esc(l.t)}</text>`}).join("");
+  const pins=L.map((x,i)=>({x,i})).reverse().map(({x,i})=>{const [px,py]=proj(x.lat,x.lng),sel=food.sel===x.id,r=(sel?13:11)*u;
+    return `<g class="pin ${sel?"sel":""}" data-fpin="${esc(x.id)}" role="button" tabindex="0" aria-label="${i+1}. ${esc(x.name)}"><circle cx="${px}" cy="${py}" r="${r}" fill="${fcat(x.cat)[1]}"/>${x.saved?`<text x="${px+r*.9}" y="${py-r*.9}" font-size="${11*u}" style="fill:initial">⭐</text>`:""}<text x="${px}" y="${py}" font-size="${10*u}">${i+1}</text></g>`}).join("");
+  let me="";if(food.me){const [mx,my]=proj(food.me.lat,food.me.lng);me=`<g class="me" aria-label="지금 있는 곳"><circle class="halo" cx="${mx}" cy="${my}" r="${18*u}"/><circle cx="${mx}" cy="${my}" r="${7*u}"/></g>`}
+  svg.innerHTML=`<path class="land" d="${food.land}"/>${lbls}${me}${pins}`;
+}
+function zoomFood(f){if(!food.view)return;food.view={...food.view,w:Math.min(600,Math.max(3,food.view.w*f))};drawMap()}
+function selFood(id,center){food.sel=id;const x=food.items.find(i=>i.id===id);if(center&&x&&food.view){const [px,py]=proj(x.lat,x.lng);food.view={...food.view,cx:px,cy:py,w:Math.min(food.view.w,25)}}render();
+  setTimeout(()=>{const el=document.getElementById("fc-"+id);if(el&&!center)el.scrollIntoView({behavior:"smooth",block:"center"});if(center)$("#fmap")?.scrollIntoView({behavior:"smooth",block:"center"})},30)}
+function gmaps(x,np){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(`${x.en||x.name}, ${np.en||np.name}`)}
+function renderFood(np){
+  const el=$("#foodView"),strip=$("#foodStrip");if(!el)return;
+  if(!np){el.innerHTML=`<div class="box empty">다음 여행지가 정해지면 현지 맛집을 골라 드릴게요.</div>`;strip.innerHTML="";return}
+  if(db&&food.place!==np.id)subFood(np.id);
+  const all=food.items,saved=all.filter(x=>x.saved),L=fList();
+  // home strip
+  strip.innerHTML=all.length?`<a class="dealstrip" href="#food"><span class="ic" aria-hidden="true">${saved.length?"⭐":"🍜"}</span><span><b>${saved.length?`담아 둔 ${esc(np.name)} 맛집 ${saved.length}곳`:`${esc(np.name)} 현지 맛집 ${all.length}곳`}</b><small>${saved.length?esc(saved.slice(0,3).map(x=>x.name).join(" · ")):"관광객 덜 몰리는 로컬 맛집을 지도로 봐요"}</small></span><span class="go">지도 ›</span></a>`:"";
+  const cats=[...new Set(all.map(x=>x.cat))].filter(c=>FCAT[c]);
+  const askRun=food.ask.state==="running";
+  const meChips=(food.map?.labels||[]).map(l=>`<button type="button" class="fchip" data-fme="${esc(l.t)}" aria-pressed="${food.me?.label===l.t}">${esc(l.t)}</button>`).join("");
+  el.innerHTML=`<div class="foodhead"><span class="k">현지 맛집 · 다음 여행지</span><h2>${esc(np.name)}에서 뭐 먹지? 🍜</h2><span class="k">관광객보다 현지인이 줄 서는 곳 위주로 골랐어요.</span></div>
+    <div class="box mapbox"><svg id="fmap" class="map" role="img" aria-label="${esc(np.name)} 맛집 지도"></svg>
+      <div class="mapctl"><button type="button" data-fzoom="0.6" aria-label="확대">+</button><button type="button" data-fzoom="1.6" aria-label="축소">−</button><button type="button" data-ffit="1" aria-label="전체 보기" style="font-size:.8rem">⤢</button></div>
+      <div class="maphint"><span>${food.me?"📍 "+esc(food.me.label)+"에서 가까운 순":"지도를 탭하면 '지금 여기'로 찍혀요"}</span></div></div>
+    ${meChips?`<div class="box"><div class="box-head" style="margin-bottom:8px"><h2>📍 지금 어디쯤이에요?</h2>${food.me?`<button type="button" class="link" data-fme="">지우기</button>`:""}</div><div class="chips-row">${meChips}</div><p class="k" style="margin:8px 0 0">고르면 가까운 순으로 정렬하고, 그 근처로 추천도 받을 수 있어요.</p></div>`:""}
+    <div class="box"><div class="box-head"><h2>✨ 더 추천받기</h2></div>
+      ${askRun?`<div class="gen"><span class="spin" aria-hidden="true"></span><span>Claude가 ${food.me?esc(food.me.label)+" 근처":esc(np.name)} 로컬 맛집을 고르고 있어요…</span><button type="button" class="link" data-fstop="1">멈추기</button></div>`:food.ask.msg?`<div class="gen ${food.ask.state==="error"?"err":""}">${esc(food.ask.msg)}</div>`:""}
+      <div class="askrow">${["","아침","호커","해산물","디저트·카페","채식"].map(k=>`<button type="button" class="fchip" data-fkind="${k}" aria-pressed="${food.ask.kind===k}">${k||"아무거나"}</button>`).join("")}</div>
+      ${sampler&&canWrite?`<button type="button" class="btn primary" data-fask="1" ${askRun?"disabled":""}>${food.me?esc(food.me.label)+" 근처":esc(np.name)} 맛집 더 찾아 줘</button>`:`<p class="k" style="margin:0">${canWrite?"Claude 추천을 쓸 수 없는 화면이에요.":"보기 전용이라 추천을 받을 수 없어요."}</p>`}
+      <p class="k" style="margin:8px 0 0">Claude가 알고 있는 정보로 골라요. 가기 전에 구글 지도에서 영업 여부를 꼭 확인해 주세요.</p></div>
+    <div class="box"><div class="box-head"><h2>맛집 목록</h2><span class="k">${saved.length?`⭐ ${saved.length}곳 담음`:`${all.length}곳`}</span></div>
+      <div class="chips-row" style="margin-bottom:8px"><button type="button" class="fchip" data-ffilter="all" aria-pressed="${food.filter==="all"}">전체</button><button type="button" class="fchip" data-ffilter="saved" aria-pressed="${food.filter==="saved"}">⭐ 담은 곳</button>${cats.map(c=>`<button type="button" class="fchip" data-ffilter="${c}" aria-pressed="${food.filter===c}">${fcat(c)[0]}</button>`).join("")}</div>
+      ${!food.loaded?`<div class="empty">불러오는 중이에요…</div>`:food.err?`<div class="empty">맛집을 불러오지 못했어요.</div>`:!L.length?`<div class="empty">${food.filter==="saved"?"아직 담은 곳이 없어요. ☆ 담기를 눌러 보세요.":"아직 맛집이 없어요. 위에서 추천을 받아 보세요."}</div>`:
+      L.map((x,i)=>`<div class="fcard ${food.sel===x.id?"sel":""}" id="fc-${esc(x.id)}"><span class="no" style="background:${fcat(x.cat)[1]}">${i+1}</span><div style="min-width:0">
+        <h3>${esc(x.name)}<small>${esc(x.en||"")}</small></h3>
+        <div class="meta"><span>${esc(fcat(x.cat)[0])}</span><span>${esc(x.area||"")}${x.dist!=null?` · ${x.dist<1?Math.round(x.dist*1000)+"m":x.dist.toFixed(1)+"km"}`:""}</span><span>${"$".repeat(Math.min(3,Math.max(1,num(x.price)||1)))}</span>${x.crowd==="local"?`<span class="loc">현지인 위주</span>`:`<span>현지인+여행자</span>`}${x.by==="claude"?`<span class="ai">✨ AI 추천 · 확인 필요</span>`:""}</div>
+        ${x.dish?`<p class="dish">🍽️ ${esc(x.dish)}</p>`:""}<p>${esc(x.why||"")}</p>${x.when?`<p class="k" style="margin-top:4px">🕒 ${esc(x.when)}</p>`:""}
+        <div class="acts">${canWrite?`<button type="button" class="btn ${x.saved?"on":""}" data-fsave="${esc(x.id)}" aria-pressed="${!!x.saved}">${x.saved?"⭐ 담았어요":"☆ 담기"}</button><button type="button" class="btn ${x.been?"been":""}" data-fbeen="${esc(x.id)}" aria-pressed="${!!x.been}">${x.been?"✓ 가 봤어요":"가 봤어요"}</button>`:""}<button type="button" class="btn" data-fshow="${esc(x.id)}">지도에서 보기</button><a class="btn" href="${esc(gmaps(x,np))}" target="_blank" rel="noopener">구글 지도 ↗</a></div></div></div>`).join("")}
+    </div>
+    <p class="note">위치는 대략적이에요. 정확한 위치와 영업시간은 구글 지도로 확인해 주세요. 지도 경계: geoBoundaries (CC BY 4.0).</p>`;
+  requestAnimationFrame(drawMap);
+}
+async function fUpdate(id,patch){const i=food.items.findIndex(x=>x.id===id);if(i<0)return;food.items[i]={...food.items[i],...patch};render();if(!db)return;try{await db.collection("food").doc(id).update({...patch,updatedAt:new Date().toISOString()})}catch(_){setStatus("저장하지 못했어요. 잠시 후 다시 시도해 주세요.")}}
+let foodCtl=null;
+async function askFood(){
+  const np=nextPlace();if(!np||!sampler||!db)return;
+  foodCtl=new AbortController();food.ask={...food.ask,state:"running",msg:""};render();
+  const names=food.items.map(x=>x.en||x.name).slice(0,40).join(", ");
+  const kind=food.ask.kind;
+  const prompt=`당신은 ${np.en||np.name} 현지 음식을 잘 아는 친구예요. 아래 여행자에게 현지 맛집을 추천해 주세요.
+
+도시: ${np.name} (${np.en}), ${np.country}
+여행 시기: ${tripMonth(np)}, 한 달 살기, 1인, 싱가포르에 사는 한국인
+${food.me?`지금 있는 곳: ${food.me.label} (위도 ${food.me.lat.toFixed(4)}, 경도 ${food.me.lng.toFixed(4)}). 여기서 걸어서나 차로 15분 안쪽 위주로.`:"도시 전체에서 동네가 겹치지 않게 골고루."}
+${kind?`원하는 종류: ${kind}`:""}
+이미 목록에 있는 곳(다시 추천하지 마세요): ${names||"없음"}
+
+조건: 관광객이 몰리는 유명 맛집·체인·인스타 맛집은 빼고, 현지인이 꾸준히 찾고 평이 좋은 곳. 실제로 있다고 확신하는 곳만 넣고, 확신이 없으면 빼세요. 3~5곳.
+다음 형식의 JSON 객체 하나만 답해 주세요.
+{"items":[{"name":"한국어로 읽은 이름","en":"구글 지도에서 찾을 수 있는 현지 상호","area":"동네 이름(한국어)","lat":위도숫자,"lng":경도숫자,"cat":"hawker|mamak|nyonya|seafood|indian|dessert|cafe|local 중 하나","dish":"꼭 시킬 메뉴","why":"현지인이 좋아하는 이유 한두 문장","price":1~3,"when":"가기 좋은 시간","crowd":"local 또는 mixed"}]}`;
+  try{
+    const r=await sampler.json(prompt,{signal:foodCtl.signal,cache:false});
+    const ref=food.items.length?food.items:(food.map?.labels||[]);
+    const cLat=ref.length?ref.reduce((a,x)=>a+x.lat,0)/ref.length:null,cLng=ref.length?ref.reduce((a,x)=>a+x.lng,0)/ref.length:null;
+    const have=new Set(food.items.map(x=>String(x.en||x.name).toLowerCase()));
+    const items=(Array.isArray(r?.items)?r.items:[]).slice(0,6).map(x=>({place:np.id,name:String(x?.name||"").slice(0,50),en:String(x?.en||"").slice(0,70),area:String(x?.area||"").slice(0,30),lat:Number(x?.lat),lng:Number(x?.lng),cat:FCAT[x?.cat]?x.cat:"local",dish:String(x?.dish||"").slice(0,60),why:String(x?.why||"").slice(0,160),price:Math.min(3,Math.max(1,Math.round(num(x?.price))||1)),when:String(x?.when||"").slice(0,40),crowd:x?.crowd==="local"?"local":"mixed",by:"claude",saved:false,addedAt:new Date().toISOString()}))
+      .filter(x=>x.name&&okLL(x)&&!have.has(String(x.en||x.name).toLowerCase())&&(cLat==null||(Math.abs(x.lat-cLat)<0.6&&Math.abs(x.lng-cLng)<0.6)));
+    if(!items.length)throw{code:"empty"};
+    for(const x of items){const slug=String(x.en||x.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||String(Date.now());await db.collection("food").doc(`${np.id}__ai-${slug}`).set(x)}
+    food.ask={...food.ask,state:"done",msg:`새로 ${items.length}곳을 찾았어요! 목록에 ✨ 표시로 들어갔어요.`};if(!food.me)food.view=null;render();
+  }catch(e){const c=e?.code;
+    if(c==="cancelled")food.ask={...food.ask,state:"idle",msg:""};
+    else if(c==="not_granted"||c==="sampling_disabled"||c==="not_declared"||c==="capability_disabled"||c==="capability_removed"){sampler=null;food.ask={...food.ask,state:"error",msg:"Claude 추천을 쓸 수 없어요."}}
+    else if(c==="rate_limited")food.ask={...food.ask,state:"error",msg:"지금은 요청이 많아요. 잠시 후 다시 눌러 주세요."};
+    else if(c==="empty")food.ask={...food.ask,state:"error",msg:"새로 추천할 만한 곳을 찾지 못했어요. 다른 종류나 동네로 다시 해 보세요."};
+    else food.ask={...food.ask,state:"error",msg:"추천을 받지 못했어요. 다시 눌러 주세요."};
+    render()}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.fzoom){zoomFood(Number(d.fzoom));return}
+  if(d.ffit){fitFood();drawMap();return}
+  if(d.ffilter){food.filter=d.ffilter;food.view=null;render();return}
+  if(d.fkind!==undefined){food.ask={...food.ask,kind:d.fkind};render();return}
+  if(d.fask){askFood();return}
+  if(d.fstop){foodCtl?.abort();return}
+  if(d.fme!==undefined){const l=(food.map?.labels||[]).find(x=>x.t===d.fme);food.me=l?{lat:l.lat,lng:l.lng,label:l.t}:null;if(l){const [x,y]=proj(l.lat,l.lng);food.view={cx:x,cy:y,w:Math.min(food.view?.w||40,40)}}render();return}
+  if(d.fsave){const x=food.items.find(i=>i.id===d.fsave);if(x)fUpdate(x.id,{saved:!x.saved,savedAt:!x.saved?new Date().toISOString():null});return}
+  if(d.fbeen){const x=food.items.find(i=>i.id===d.fbeen);if(x)fUpdate(x.id,{been:!x.been});return}
+  if(d.fshow){selFood(d.fshow,true);return}
+});
+document.addEventListener("pointerdown",e=>{const svg=e.target.closest&&e.target.closest("#fmap");if(!svg||!food.view)return;
+  food.drag={x:e.clientX,y:e.clientY,cx:food.view.cx,cy:food.view.cy,moved:false,pin:e.target.closest(".pin")?.dataset.fpin||null,id:e.pointerId};try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener("pointermove",e=>{const g=food.drag;if(!g||g.id!==e.pointerId)return;const svg=$("#fmap");if(!svg)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.moved&&Math.hypot(dx,dy)<5)return;g.moved=true;svg.classList.add("drag");const u=food.view.w/(svg.clientWidth||360);food.view={...food.view,cx:g.cx-dx*u,cy:g.cy-dy*u};drawMap()});
+document.addEventListener("pointerup",e=>{const g=food.drag;if(!g||g.id!==e.pointerId)return;food.drag=null;const svg=$("#fmap");svg?.classList.remove("drag");if(g.moved||!svg)return;
+  if(g.pin){selFood(g.pin,false);return}
+  const r=svg.getBoundingClientRect(),u=food.view.w/r.width,vh=food.view.w*r.height/r.width;
+  const x=food.view.cx-food.view.w/2+(e.clientX-r.left)*u,y=food.view.cy-vh/2+(e.clientY-r.top)*u;const ll=unproj(x,y);
+  food.me={lat:ll.lat,lng:ll.lng,label:"지도에서 찍은 곳"};render()});
+document.addEventListener("pointercancel",()=>{food.drag=null});
+document.addEventListener("wheel",e=>{if(!(e.target.closest&&e.target.closest("#fmap")))return;e.preventDefault();zoomFood(e.deltaY>0?1.2:1/1.2)},{passive:false});
+document.addEventListener("keydown",e=>{const p=e.target.closest&&e.target.closest(".pin");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();selFood(p.dataset.fpin,false)}});
+addEventListener("resize",()=>drawMap());
+
+async function generate(id){
+  const p=byId(id);if(!p||!sampler)return;
+  const prev=byId(p.from);
+  genCtl=new AbortController();gen={id,state:"running",msg:""};render();
+  const prompt=`당신은 한달살기 여행 플래너예요. 아래 여행에 맞춘 준비 계획과 1인 예상 경비를 한국어로 만들어 주세요.
+
+여행지: ${p.name} (${p.en}), ${p.country}
+이전 여행지(여기서 출발): ${prev?prev.name+" ("+(prev.en||"")+"), "+(prev.country||""):"싱가포르"}
+출발 월: ${p.month||"미정 (추천 시기 "+(p.bestMonths||[]).join(",")+"월 중)"}
+기간: 약 30일, 1인, 여행자는 싱가포르에 거주
+참고용 대략 수치(USD): 이동 ${num(p.flight)}, 한 달 숙소 ${num(p.rent)}, 한 달 생활비 ${num(p.living)}
+
+다음 형식의 JSON 객체 하나만 답해 주세요.
+{"tip":"그 시기 이 도시의 날씨·분위기와 꼭 알아둘 점, 한두 문장",
+ "checklist":[{"t":"할 일","s":"짧은 설명(선택)","w":"언제까지(예: 6~8주 전, 3일 전, 지금)"}],
+ "budget":[{"k":"flight","label":"항공권 또는 이동 수단 이름","amt":숫자,"sub":"근거 한 줄"},{"k":"rent",...},{"k":"food",...},{"k":"move",...},{"k":"fun",...},{"k":"etc",...}],
+ "budgetNote":"금액 기준 한 줄"}
+규칙: checklist는 7~9개, 출발 날짜 정하기와 항공권·숙소 예약, 이 나라 입국 요건(국적에 따라 다르니 확인하라고), 그 시기 날씨에 맞는 짐, 현지 교통·통신 준비를 포함하고 시간 순서로. budget의 k는 flight, rent, food, move, fun, etc 중 하나씩, amt는 USD 정수, 한 달 살기용 월 단위 숙소 할인 시세 기준. 예비비는 넣지 마세요.`;
+  try{
+    const r=await sampler.json(prompt,{signal:genCtl.signal,cache:{gcTime:3600000}});
+    const okK=["flight","rent","food","move","fun","etc"];
+    const budget=(Array.isArray(r?.budget)?r.budget:[]).filter(x=>x&&okK.includes(x.k)).map(x=>({k:x.k,label:String(x.label||"").slice(0,60),amt:Math.round(num(x.amt)),sub:String(x.sub||"").slice(0,80)}));
+    const oldDone=new Set((byId(id)?.checklist||[]).filter(x=>x.d).map(x=>x.t));
+    const checklist=(Array.isArray(r?.checklist)?r.checklist:[]).slice(0,10).map(x=>({t:String(x?.t||"").slice(0,60),s:String(x?.s||"").slice(0,90),w:String(x?.w||"").slice(0,20),d:oldDone.has(String(x?.t||""))})).filter(x=>x.t);
+    if(budget.length<3||checklist.length<4)throw{code:"invalid_json"};
+    gen={id:null,state:"idle",msg:""};
+    await save(id,{budget,checklist,tip:String(r.tip||"").slice(0,200),budgetNote:String(r.budgetNote||"Claude가 추천한 대략적인 시세예요.").slice(0,120),planBy:"claude",planAt:new Date().toISOString()});
+  }catch(e){
+    const c=e?.code;
+    if(c==="cancelled")gen={id:null,state:"idle",msg:""};
+    else if(c==="not_granted"||c==="sampling_disabled"||c==="not_declared"||c==="capability_disabled"||c==="capability_removed"){sampler=null;gen={id,state:"error",msg:"Claude 추천을 쓸 수 없어서 기본 체크리스트를 보여드려요."}}
+    else if(c==="rate_limited")gen={id,state:"error",msg:"지금은 요청이 많아요. 잠시 후 \"맞춤 추천 받기\"를 다시 눌러 주세요."};
+    else gen={id,state:"error",msg:"추천을 받지 못했어요. \"맞춤 추천 받기\"를 다시 눌러 주세요."};
+    render();
+  }
+}
+function buildChips(){$("#monthChips").innerHTML=[`<button type="button" class="fchip" data-m="0" aria-pressed="${monthFilter===0}">전체</button>`].concat(Array.from({length:12},(_,i)=>`<button type="button" class="fchip" data-m="${i+1}" aria-pressed="${monthFilter===i+1}">${i+1}월</button>`)).join("")}
+async function save(id,patch){const i=places.findIndex(x=>x.id===id);if(i<0)return;places[i]={...places[i],...patch};render();if(!db){setStatus("저장소에 연결되지 않았어요.");return}try{await db.collection("places").doc(id).update({...patch,updatedAt:new Date().toISOString()});setStatus("")}catch(e){setStatus("저장하지 못했어요. 잠시 후 다시 시도해 주세요.")}}
+function setStatus(s){$("#status").textContent=s}
+function route(){const v=(location.hash||"#home").slice(1);const ok=["home","route","deals","food","more"].includes(v)?v:"home";if(ok==="food")requestAnimationFrame(drawMap);document.querySelectorAll(".view").forEach(s=>s.hidden=s.dataset.view!==ok);document.querySelectorAll("nav.tabs a").forEach(a=>a.dataset.tab===ok?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));window.scrollTo(0,0)}
+addEventListener("hashchange",route);
+let confirmTimer=null;
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="curKrw"||b.id==="curUsd"){cur=b.id==="curKrw"?"krw":"usd";try{localStorage.setItem("cur",cur)}catch(_){}render();return}
+  if(b.dataset.m!==undefined){monthFilter=Number(b.dataset.m);buildChips();render();return}
+  if(b.id==="genBtn"){const np=nextPlace();if(np)generate(np.id);return}
+  if(b.id==="genStop"){genCtl?.abort();return}
+  if(b.id==="editBudget"){editingBudget=!editingBudget;render();return}
+  if(b.id==="doneTrip"){if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="정말 다녀왔나요? 한 번 더 누르면 넘어가요";clearTimeout(confirmTimer);confirmTimer=setTimeout(()=>render(),4000);return}const np=nextPlace();if(np)save(np.id,{status:"done"});return}
+  if(b.dataset.undo){save(b.dataset.undo,{status:"idea"});return}
+});
+document.addEventListener("change",e=>{
+  const np=nextPlace();if(!np)return;
+  if(e.target.id==="monthInput"){save(np.id,{month:e.target.value||""});return}
+  if(e.target.dataset.todo!==undefined){const todo=(np.checklist&&np.checklist.length?np.checklist:DEFAULT_TODO.map(x=>({...x,d:false}))).map(x=>({...x}));todo[Number(e.target.dataset.todo)].d=e.target.checked;save(np.id,{checklist:todo})}
+});
+document.addEventListener("submit",e=>{if(e.target.id!=="budgetForm")return;e.preventDefault();const np=nextPlace();if(!np)return;const fd=new FormData(e.target);const lines=budgetOf(np).map((x,i)=>({...x,amt:num(fd.get("b"+i))}));editingBudget=false;save(np.id,{budget:lines,bufferPct:num(fd.get("buf")),saved:num(fd.get("saved"))})});
+
+try{cur=localStorage.getItem("cur")==="usd"?"usd":"krw"}catch(_){}
+buildChips();route();render();
+(async()=>{
+  window.claude?.use?.("sample").then(s=>{sampler=s;render()}).catch(()=>{});
+  db=await window.claude?.use?.("db");
+  if(!db){setStatus("저장소에 연결할 수 없어요.");return}
+  const user=await window.claude?.use?.("user");
+  if(user){const w=await user.can("data.write");if(w===false){canWrite=false;render()}}
+  let loaded=false;const timer=setTimeout(()=>{if(!loaded)setStatus("여행지를 아직 불러오지 못했어요.")},10000);
+  db.collection("places").onSnapshot(snap=>{places=snap.docs.map(d=>({...d.data(),id:d.id}));if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer);setStatus("")}const a=document.activeElement;if(!(a&&a.closest&&a.closest("form")))render()},()=>{clearTimeout(timer);setStatus("여행지를 불러오지 못했어요.")});
+  render();
+  db.doc("settings/deals").onSnapshot(s=>{if(s.exists){const d=s.data()||{};dealCfg={on:!!d.on,dealPct:num(d.dealPct)||20};render()}},()=>{});
+  db.doc("settings/fx").onSnapshot(s=>{const r=Number(s.data()?.usdKrw);if(s.exists&&r>0){fx=r;render()}},()=>{});
+})();
+</script>
