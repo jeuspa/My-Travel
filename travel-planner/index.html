@@ -414,7 +414,6 @@ body.dragging-on{user-select:none;-webkit-user-select:none;cursor:grabbing}
   <section class="view" data-view="home">
     <div id="hero"></div>
     <div id="dealStrip"></div>
-    <div id="foodStrip"></div>
     <div class="box" id="planBox"></div>
     <div class="box" id="budgetBox"></div>
     <h2 class="sec-title"><span>그다음 여정</span><a class="link" href="#route">전체 보기</a></h2>
@@ -708,10 +707,10 @@ const SORTS=[["best","추천순"],["rating","평점순"],["reviews","리뷰 많�
 function fscore(x){const g=x.g||{},r=num(g.r),n=num(g.n);let s=r&&n?(r*n+4.0*300)/(n+300):4.12;s+=({star:.5,bib:.3,selected:.15})[x.michelin]||0;return s}
 function renderFood(np){
   const el=$("#foodView"),strip=$("#foodStrip");if(!el)return;
-  if(!np){el.innerHTML=`<div class="box empty">다음 여행지가 정해지면 현지 맛집을 골라 드릴게요.</div>`;strip.innerHTML="";return}
+  if(!np){el.innerHTML=`<div class="box empty">다음 여행지가 정해지면 현지 맛집을 골라 드릴게요.</div>`;if(strip)strip.innerHTML="";return}
   if(db&&food.place!==np.id)subFood(np.id);
   const all=food.items,saved=all.filter(x=>x.saved),L=fList(),M=MENUS.find(m=>m[0]===food.menu)||MENUS[0];
-  strip.innerHTML=all.length?`<a class="dealstrip" href="#food"><span class="ic" aria-hidden="true">${ic(saved.length?"star":"bowl")}</span><span><b>${saved.length?`담아 둔 ${esc(np.name)} 맛집 ${saved.length}곳`:"오늘 뭐 먹지?"}</b><small>${saved.length?esc(saved.slice(0,3).map(x=>x.name).join(" · ")):`미쉐린·평점으로 고른 ${all.length}곳`}</small></span><span class="go">보기</span></a>`:"";
+  if(strip)strip.innerHTML=all.length?`<a class="dealstrip" href="#food"><span class="ic" aria-hidden="true">${ic(saved.length?"star":"bowl")}</span><span><b>${saved.length?`담아 둔 ${esc(np.name)} 맛집 ${saved.length}곳`:"오늘 뭐 먹지?"}</b><small>${saved.length?esc(saved.slice(0,3).map(x=>x.name).join(" · ")):`미쉐린·평점으로 고른 ${all.length}곳`}</small></span><span class="go">보기</span></a>`:"";
   const askRun=food.ask.state==="running";
   const meChips=(food.map?.labels||[]).map(l=>`<button type="button" class="fchip" data-fme="${esc(l.t)}" aria-pressed="${food.me?.label===l.t}">${esc(l.t)}</button>`).join("");
   const cnt=k=>all.filter(x=>k==="all"||x.menu===k).length;
