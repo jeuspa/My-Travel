@@ -476,6 +476,10 @@ const num=v=>{const n=Number(v);return isFinite(n)&&n>=0?n:0};
 const usd=n=>"$"+Math.round(n).toLocaleString("en-US");
 const krwS=n=>{const v=(Math.round(n*fx/1000)*1000).toLocaleString("ko-KR");return isEN()?"₩"+v:v+"원"};
 const money=n=>cur==="krw"?krwS(n):usd(n);
+const CUR_SYM=()=>cur==="krw"?"₩":"$";
+const toShown=u=>cur==="krw"?Math.round(u*fx/1000)*1000:Math.round(u*100)/100;
+function moneyInput(name,u){const v=toShown(u);return `<input id="b-${name}" name="${name}" type="number" min="0" step="${cur==="krw"?1000:"any"}" inputmode="decimal" value="${v}" data-shown="${v}">`}
+function fromInput(el,old){const v=num(el.value);if(String(v)===el.dataset.shown)return old;return cur==="krw"?Math.round(v/fx*100)/100:v}
 const other=n=>cur==="krw"?usd(n):krwS(n);
 const byId=id=>places.find(x=>x.id===id);
 const sorted=()=>[...places].filter(p=>p.status!=="done"||true).sort((a,b)=>(a.order??999)-(b.order??999));
@@ -538,7 +542,7 @@ function render(){
       <div class="save-row"><span>${mu?`출발까지 ${mu}개월`:"출발 월을 정하면"}</span><b>${mu?`매달 ${money(remaining/mu)}`:"월 저축액을 알려 드려요"}</b></div>
       ${!editingBudget?`<button type="button" class="link" id="budMore" style="margin-top:10px">${budOpen?"항목 접기":"항목별 보기"}</button>`:""}
       ${budOpen&&!editingBudget?lines.map(x=>`<div class="bline"><span class="ic" aria-hidden="true">${ICONS[x.k]||ic("grid")}</span><span class="n">${esc(x.label)}</span><span class="a">${money(num(x.amt))}</span></div>`).join("")+`<div class="bline"><span class="ic" aria-hidden="true">${ic("shield")}</span><span class="n">예비비 ${num(np.bufferPct??10)}%</span><span class="a">${money(buf)}</span></div>`:""}
-      ${editingBudget?`<form class="edit" id="budgetForm">${lines.map((x,i)=>`<label>${esc(x.label)} (USD)<input id="b-${i}" name="b${i}" type="number" min="0" step="any" inputmode="decimal" value="${num(x.amt)}"></label>`).join("")}<label>예비비 %<input id="b-buf" name="buf" type="number" min="0" step="1" value="${num(np.bufferPct??10)}"></label><label>모은 돈 (USD)<input id="b-saved" name="saved" type="number" min="0" step="any" value="${num(np.saved)}"></label><div class="btns"><button type="submit" class="btn primary">저장</button></div></form>`:""}`;
+      ${editingBudget?`<form class="edit" id="budgetForm">${lines.map((x,i)=>`<label>${esc(x.label)} (${CUR_SYM()})${moneyInput("b"+i,num(x.amt))}</label>`).join("")}<label>예비비 %<input id="b-buf" name="buf" type="number" min="0" step="1" value="${num(np.bufferPct??10)}"></label><label>모은 돈 (${CUR_SYM()})${moneyInput("saved",num(np.saved))}</label><div class="btns"><button type="submit" class="btn primary">저장</button></div></form>`:""}`;
     if(sampler&&canWrite&&!np.planBy&&!autoTried.has(np.id)&&gen.state!=="running"){autoTried.add(np.id);setTimeout(()=>generate(np.id),0)}
     // after
     const after=all.filter(p=>p.status!=="done"&&(p.order??0)>(np.order??0)).slice(0,6);
@@ -860,7 +864,7 @@ document.addEventListener("change",e=>{
   if(e.target.id==="monthInput"){save(np.id,{month:e.target.value||""});return}
   if(e.target.dataset.todo!==undefined){const todo=(np.checklist&&np.checklist.length?np.checklist:DEFAULT_TODO.map(x=>({...x,d:false}))).map(x=>({...x}));todo[Number(e.target.dataset.todo)].d=e.target.checked;save(np.id,{checklist:todo})}
 });
-document.addEventListener("submit",e=>{if(e.target.id!=="budgetForm")return;e.preventDefault();const np=nextPlace();if(!np)return;const fd=new FormData(e.target);const lines=budgetOf(np).map((x,i)=>({...x,amt:num(fd.get("b"+i))}));editingBudget=false;save(np.id,{budget:lines,bufferPct:num(fd.get("buf")),saved:num(fd.get("saved"))})});
+document.addEventListener("submit",e=>{if(e.target.id!=="budgetForm")return;e.preventDefault();const np=nextPlace();if(!np)return;const fd=new FormData(e.target);const f=e.target,val=(n,old)=>fromInput(f.elements[n],old);const lines=budgetOf(np).map((x,i)=>({...x,amt:val("b"+i,num(x.amt))}));editingBudget=false;save(np.id,{budget:lines,bufferPct:num(fd.get("buf")),saved:val("saved",num(np.saved))})});
 
 /* ---------- 언어 (ko/en) ---------- */
 let lang="ko";try{lang=localStorage.getItem("lang")==="en"?"en":"ko"}catch(_){}
@@ -868,7 +872,7 @@ const isEN=()=>lang==="en";
 const LOC=()=>isEN()?"en-SG":"ko-KR";
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const COUNTRY={"미국":"USA","헝가리":"Hungary","마카오":"Macao","러시아":"Russia","영국":"UK","호주":"Australia","조지아":"Georgia","이집트":"Egypt","필리핀":"Philippines","슬로베니아":"Slovenia","오스트리아":"Austria","체코":"Czechia","말레이시아":"Malaysia","그리스":"Greece","몰타":"Malta","아일랜드":"Ireland","네덜란드":"Netherlands","인도네시아":"Indonesia","크로아티아":"Croatia","태국":"Thailand","싱가포르":"Singapore","키프로스":"Cyprus","홍콩":"Hong Kong","타이완":"Taiwan","일본":"Japan","튀르키예":"Türkiye","베트남":"Vietnam","중국":"China","포르투갈":"Portugal","프랑스":"France","이탈리아":"Italy","UAE":"UAE"};
-const I18N={"출처":"Source","순서 바꾸기":"Reorder",
+const I18N={"출처":"Source","모은 돈":"Saved","순서 바꾸기":"Reorder",
 "나의 여행":"My Journeys","통화":"Currency","그다음 여정":"Up next","전체 보기":"See all","한달살기 세계여행":"A month in every city","가기 좋은 달":"Best months",
 "불러오는 중이에요…":"Loading…","환율":"Exchange rate","다녀온 곳":"Visited","메뉴":"Menu","홈":"Home","여정":"Route","최저가":"Fares","맛집":"Eat","더보기":"More",
 "동남아":"Southeast Asia","동아시아":"East Asia","중·동유럽":"Central & Eastern Europe","지중해·중동":"Mediterranean & Middle East","서유럽":"Western Europe","미주·오세아니아":"Americas & Oceania",
@@ -910,6 +914,7 @@ const PATS=[
 [/^(\d+)월$/,a=>MON[a-1]||a],
 [/^추천 시기 (.*)월$/,a=>`Best months ${a}`],
 [/^(.+) \(USD\)$/,a=>`${a} (USD)`],
+[/^(.+) \((₩|\$)\)$/,(a,b)=>`${a} (${b})`],
 [/^예비비 (\d+)%$/,a=>`Buffer ${a}%`],
 [/^US\$1 = ₩(.+) 기준으로 원화를 계산해요\.$/,a=>`KRW amounts use US$1 = ₩${a}`],
 [/^매일 아침 검색 · 평소보다 (\d+)% 이상 싸면 표시$/,a=>`Checked every morning · flagged at ${a}% below typical`],
