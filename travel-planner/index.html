@@ -395,6 +395,13 @@ html[lang="en"] .fcard h3 small{display:none}
 .mapbox{border-radius:18px}
 .mapctl button{border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.12);font-weight:500}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+.stop.dr{grid-template-columns:34px minmax(0,1fr) auto 30px}
+.grip{width:30px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:grab;touch-action:none;border-radius:10px;padding:0;opacity:.7}
+.grip:hover,.grip:focus-visible{opacity:1;background:var(--soft)}
+.grip svg{width:18px;height:18px}
+.stop.dragging{z-index:5;background:var(--box);border-radius:14px;box-shadow:0 14px 30px -12px rgba(18,26,43,.35);transition:none}
+.stop.dragging .grip{cursor:grabbing;opacity:1}
+body.dragging-on{user-select:none;-webkit-user-select:none;cursor:grabbing}
 </style>
 
 <div class="wrap">
@@ -491,6 +498,7 @@ function scene(){return `<svg class="scene" viewBox="0 0 400 120" preserveAspect
 </svg>`}
 
 function render(){
+  if(drag){drag.pending=true;return}
   if(isEN())buildDyn();
   $("#curKrw").setAttribute("aria-pressed",cur==="krw");$("#langKo").setAttribute("aria-pressed",!isEN());$("#langEn").setAttribute("aria-pressed",isEN());$("#curUsd").setAttribute("aria-pressed",cur==="usd");
   const all=sorted(), np=nextPlace();
@@ -542,10 +550,10 @@ function render(){
   let h="",lastR="";
   for(const p of list){
     if(p.region!==lastR&&!monthFilter){h+=`<div class="region-h">${esc(REGIONS[p.region]||"")}</div>`;lastR=p.region}
-    const isNow=np&&p.id===np.id, isDone=p.status==="done"||(p.order===0);
-    h+=`<div class="stop ${isDone?"done":""} ${isNow?"now":""}"><span class="pin">${isDone?"✓":(p.order??0)+1}</span>
+    const isNow=np&&p.id===np.id, isDone=p.status==="done"||(p.order===0), dr=canWrite&&!monthFilter&&!isDone;
+    h+=`<div class="stop ${isDone?"done":""} ${isNow?"now":""} ${dr?"dr":""}" data-sid="${esc(p.id)}"><span class="pin">${isDone?"✓":(p.order??0)+1}</span>
       <div class="nm"><b>${esc(p.name)}</b><span>${esc(p.country)}</span>${p.note?`<p>${esc(p.note)}</p>`:""}</div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${isNow?'<span class="tag">다음 여행지</span>':""}${strip(p)}</div></div>`;
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${isNow?'<span class="tag">다음 여행지</span>':""}${strip(p)}</div>${dr?`<button type="button" class="grip" data-grip="${esc(p.id)}" aria-label="순서 바꾸기">${GRIP}</button>`:""}</div>`;
   }
   $("#timeline").innerHTML=h||`<div class="empty">이 달에 추천하는 곳이 없어요.</div>`;
   renderDeals(np);
@@ -860,7 +868,7 @@ const isEN=()=>lang==="en";
 const LOC=()=>isEN()?"en-SG":"ko-KR";
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const COUNTRY={"미국":"USA","헝가리":"Hungary","마카오":"Macao","러시아":"Russia","영국":"UK","호주":"Australia","조지아":"Georgia","이집트":"Egypt","필리핀":"Philippines","슬로베니아":"Slovenia","오스트리아":"Austria","체코":"Czechia","말레이시아":"Malaysia","그리스":"Greece","몰타":"Malta","아일랜드":"Ireland","네덜란드":"Netherlands","인도네시아":"Indonesia","크로아티아":"Croatia","태국":"Thailand","싱가포르":"Singapore","키프로스":"Cyprus","홍콩":"Hong Kong","타이완":"Taiwan","일본":"Japan","튀르키예":"Türkiye","베트남":"Vietnam","중국":"China","포르투갈":"Portugal","프랑스":"France","이탈리아":"Italy","UAE":"UAE"};
-const I18N={"출처":"Source",
+const I18N={"출처":"Source","순서 바꾸기":"Reorder",
 "나의 여행":"My Journeys","통화":"Currency","그다음 여정":"Up next","전체 보기":"See all","한달살기 세계여행":"A month in every city","가기 좋은 달":"Best months",
 "불러오는 중이에요…":"Loading…","환율":"Exchange rate","다녀온 곳":"Visited","메뉴":"Menu","홈":"Home","여정":"Route","최저가":"Fares","맛집":"Eat","더보기":"More",
 "동남아":"Southeast Asia","동아시아":"East Asia","중·동유럽":"Central & Eastern Europe","지중해·중동":"Mediterranean & Middle East","서유럽":"Western Europe","미주·오세아니아":"Americas & Oceania",
@@ -951,6 +959,34 @@ function untrAll(){const w=document.createTreeWalker(document.body,NodeFilter.SH
 new MutationObserver(ms=>{if(!isEN())return;for(const m of ms)for(const n of m.addedNodes)trNode(n)}).observe(document.body,{childList:true,subtree:true});
 function setLang(l){if(l===lang)return;lang=l;try{localStorage.setItem("lang",l)}catch(_){}document.documentElement.lang=l;document.title=l==="en"?"My Travel Planner":KO_TITLE;if(l==="ko")untrAll();buildChips();render();if(l==="en"){buildDyn();trNode(document.body)}}
 const KO_TITLE=document.title;document.documentElement.lang=lang;if(isEN())document.title="My Travel Planner";
+
+
+/* ---------- 여정 순서 끌어서 바꾸기 ---------- */
+const GRIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg>';
+var drag=null;
+function dragItems(){return [...$("#timeline").querySelectorAll(".stop.dr")]}
+function dragShift(el,fn){const b=el.offsetTop;fn();drag.y0+=el.offsetTop-b}
+document.addEventListener("pointerdown",e=>{const g=e.target.closest&&e.target.closest(".grip");if(!g||!canWrite||e.button>0)return;e.preventDefault();
+  const el=g.closest(".stop");drag={el,id:g.dataset.grip,y0:e.clientY+scrollY,start:dragItems().map(x=>x.dataset.sid).join(),pending:false};el.classList.add("dragging");document.body.classList.add("dragging-on");try{g.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener("pointermove",e=>{if(!drag)return;const el=drag.el,items=dragItems(),i=items.indexOf(el);
+  if(e.clientY<90)scrollBy(0,-8);else if(e.clientY>innerHeight-140)scrollBy(0,8);
+  const y=e.clientY+scrollY,dy=y-drag.y0,cur=el.offsetTop+el.offsetHeight/2+dy,prev=items[i-1],next=items[i+1];
+  if(next&&cur>next.offsetTop+next.offsetHeight/2)dragShift(el,()=>next.after(el));
+  else if(prev&&cur<prev.offsetTop+prev.offsetHeight/2)dragShift(el,()=>prev.before(el));
+  el.style.transform=`translateY(${y-drag.y0}px)`});
+function dragEnd(){if(!drag)return;const d=drag;drag=null;d.el.style.transform="";d.el.classList.remove("dragging");document.body.classList.remove("dragging-on");
+  const ids=dragItems().map(x=>x.dataset.sid);if(ids.join()!==d.start)reorder(ids);else if(d.pending)render()}
+document.addEventListener("pointerup",dragEnd);document.addEventListener("pointercancel",dragEnd);
+document.addEventListener("keydown",e=>{const g=e.target.closest&&e.target.closest(".grip");if(!g||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;e.preventDefault();
+  const ids=dragItems().map(x=>x.dataset.sid),i=ids.indexOf(g.dataset.grip),j=i+(e.key==="ArrowUp"?-1:1);if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];reorder(ids).then(()=>{const n=document.querySelector(`.grip[data-grip="${CSS.escape(g.dataset.grip)}"]`);n&&n.focus()})});
+async function reorder(ids){const all=sorted(),set=new Set(ids);
+  const slots=all.filter(p=>set.has(p.id)).map(p=>p.order??0).sort((a,b)=>a-b),pos=new Map(ids.map((id,k)=>[id,slots[k]]));
+  const seq=all.map(p=>({id:p.id,order:pos.has(p.id)?pos.get(p.id):p.order})).sort((a,b)=>(a.order??999)-(b.order??999));
+  const ch=[];seq.forEach((p,k)=>{if(!set.has(p.id))return;const o=byId(p.id),from=k>0?seq[k-1].id:(o.from||"singapore");if(o.order!==p.order||o.from!==from)ch.push([p.id,{order:p.order,from}])});
+  if(!ch.length){render();return}
+  for(const [id,pt] of ch){const k=places.findIndex(x=>x.id===id);places[k]={...places[k],...pt}}render();
+  if(!db){setStatus("저장소에 연결되지 않았어요.");return}
+  try{const at=new Date().toISOString();await Promise.all(ch.map(([id,pt])=>db.collection("places").doc(id).update({...pt,updatedAt:at})));setStatus("")}catch(e){setStatus("저장하지 못했어요. 잠시 후 다시 시도해 주세요.")}}
 
 try{cur=localStorage.getItem("cur")==="usd"?"usd":"krw"}catch(_){}
 buildChips();route();render();if(isEN()){buildDyn();trNode(document.body)}
