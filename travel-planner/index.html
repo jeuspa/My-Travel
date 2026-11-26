@@ -192,6 +192,19 @@ form.logp input{font:inherit;font-size:.85rem;color:var(--fg);background:var(--s
 .fcard .acts .btn.on{background:var(--sun);border-color:var(--sun);color:#2a1a08}
 .fcard .acts .btn.been{background:var(--leaf);border-color:var(--leaf);color:#fff}
 .fcard .acts a.btn{text-decoration:none}
+.menugrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.menubtn{border:0;background:var(--box);color:var(--fg);font:inherit;font-weight:700;font-size:.84rem;border-radius:18px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;min-width:0}
+.menubtn span{font-size:1.6rem;line-height:1.1}
+.menubtn small{font-weight:500;color:var(--muted);font-size:.7rem}
+.menubtn[aria-pressed="true"]{background:var(--coral);color:#fff;box-shadow:0 4px 14px color-mix(in srgb,var(--coral) 40%,transparent)}
+.menubtn[aria-pressed="true"] small{color:rgba(255,255,255,.85)}
+.pick{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:2px solid var(--sun);background:color-mix(in srgb,var(--sun) 16%,var(--box));color:var(--fg);font:inherit;border-radius:20px;padding:12px 16px;cursor:pointer}
+.pick b{font-family:var(--fd);font-weight:400;font-size:1.3rem;line-height:1.2}
+.pick .pm{display:flex;gap:6px;flex-wrap:wrap;font-size:.74rem;margin-top:2px}
+.mic,.gr{border-radius:99px;padding:2px 8px;font-weight:700;font-size:.74rem}
+.fcard .meta span.mic,.pick .mic{background:#c8102e;color:#fff}
+.fcard .meta span.mic.sel,.pick .mic.sel{background:color-mix(in srgb,#c8102e 14%,var(--box));color:#c8102e}
+.fcard .meta span.gr,.pick .gr{background:color-mix(in srgb,var(--sun) 28%,var(--box));color:var(--fg)}
 .askrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
@@ -422,7 +435,7 @@ async function saveCfg(patch){if(!db)return;try{await db.doc("settings/deals").s
 /* ---------- 맛집 (stage 3) ---------- */
 const FCAT={hawker:["호커",'#ef6a4c'],mamak:["나시 칸다르·마막",'#d08a12'],nyonya:["뇨냐",'#b552a5'],seafood:["해산물",'#1b8f9c'],indian:["인도 음식",'#d1572a'],dessert:["디저트·음료",'#e06c93'],cafe:["카페·코피티암",'#8a6845'],local:["현지 식당",'#2f9e64']};
 const FK=1000;
-let food={place:null,items:[],map:null,land:"",view:null,sel:null,me:null,filter:"all",ask:{state:"idle",msg:"",kind:""},unsub:null,mapUnsub:null,loaded:false,err:false,drag:null};
+let food={place:null,items:[],map:null,land:"",view:null,sel:null,me:null,filter:"all",menu:"all",sort:"best",ask:{state:"idle",msg:"",kind:""},unsub:null,mapUnsub:null,loaded:false,err:false,drag:null};
 const fcat=c=>FCAT[c]||FCAT.local;
 function fcos(){const lat=food.map?.home?.lat??(food.items[0]?.lat)??0;return Math.cos(num(Math.abs(lat))*Math.PI/180)||1}
 function proj(lat,lng){const c=fcos();return [lng*c*FK,-lat*FK]}
@@ -432,7 +445,7 @@ const okLL=x=>x&&isFinite(Number(x.lat))&&isFinite(Number(x.lng))&&Math.abs(x.la
 function safeRender(){const a=document.activeElement;if(!(a&&a.closest&&a.closest("form")))render()}
 function subFood(pid){
   try{food.unsub?.();food.mapUnsub?.()}catch(_){}
-  food={...food,place:pid,items:[],map:null,land:"",view:null,sel:null,me:null,filter:"all",loaded:false,err:false};
+  food={...food,place:pid,items:[],map:null,land:"",view:null,sel:null,me:null,filter:"all",menu:"all",sort:"best",loaded:false,err:false};
   if(!db)return;
   food.unsub=db.collection("food").where("place","==",pid).onSnapshot(snap=>{food.items=snap.docs.map(d=>({...d.data(),id:d.id})).filter(okLL).map(x=>({...x,lat:Number(x.lat),lng:Number(x.lng)}));food.loaded=true;food.err=false;safeRender()},()=>{food.err=true;food.loaded=true;safeRender()});
   food.mapUnsub=db.doc("maps/"+pid).onSnapshot(s=>{if(!s.exists)return;const d=s.data()||{};let rings=[];try{rings=JSON.parse(d.rings||"[]")}catch(_){}
@@ -441,13 +454,17 @@ function subFood(pid){
     food.view=null;safeRender()},()=>{});
 }
 function fList(){
-  let L=food.items.filter(x=>food.filter==="all"||(food.filter==="saved"?x.saved:x.cat===food.filter));
-  if(food.me)L=L.map(x=>({...x,dist:km(food.me,x)})).sort((a,b)=>a.dist-b.dist);
-  else L=[...L].sort((a,b)=>(b.saved?1:0)-(a.saved?1:0)||(a.crowd==="local"?0:1)-(b.crowd==="local"?0:1)||String(a.addedAt||"").localeCompare(String(b.addedAt||"")));
+  let L=food.items.filter(x=>(food.menu==="all"||x.menu===food.menu)&&(food.filter==="all"||(food.filter==="saved"?x.saved:food.filter==="michelin"?!!x.michelin:food.filter==="local"?x.crowd==="local":true)));
+  L=L.map(x=>({...x,dist:food.me?km(food.me,x):null,sc:fscore(x)}));
+  const s=food.sort==="near"&&!food.me?"best":food.sort;
+  if(s==="near")L.sort((a,b)=>a.dist-b.dist);
+  else if(s==="rating")L.sort((a,b)=>num(b.g?.r)-num(a.g?.r)||num(b.g?.n)-num(a.g?.n));
+  else if(s==="reviews")L.sort((a,b)=>num(b.g?.n)-num(a.g?.n));
+  else L.sort((a,b)=>b.sc-a.sc);
   return L;
 }
 function fitFood(pts){
-  const P=(pts&&pts.length?pts:food.items.length?food.items:(food.map?.labels||[])).map(x=>proj(x.lat,x.lng));
+  const FL=fList(),P=(pts&&pts.length?pts:FL.length?FL:food.items.length?food.items:(food.map?.labels||[])).map(x=>proj(x.lat,x.lng));
   if(!P.length){food.view=null;return}
   const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),W=$("#fmap")?.clientWidth||360,a=320/W;
   const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys);
@@ -470,36 +487,42 @@ function zoomFood(f){if(!food.view)return;food.view={...food.view,w:Math.min(600
 function selFood(id,center){food.sel=id;const x=food.items.find(i=>i.id===id);if(center&&x&&food.view){const [px,py]=proj(x.lat,x.lng);food.view={...food.view,cx:px,cy:py,w:Math.min(food.view.w,25)}}render();
   setTimeout(()=>{const el=document.getElementById("fc-"+id);if(el&&!center)el.scrollIntoView({behavior:"smooth",block:"center"});if(center)$("#fmap")?.scrollIntoView({behavior:"smooth",block:"center"})},30)}
 function gmaps(x,np){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(`${x.en||x.name}, ${np.en||np.name}`)}
+const MENUS=[["all","전체","🍽️"],["noodle","국수","🍜"],["rice","밥","🍛"],["seafood","해산물","🦐"],["nyonya","뇨냐","🥘"],["dimsum","딤섬·중식","🥟"],["dessert","디저트·커피","🍧"]];
+const MIC={star:["⭐ 미쉐린 1스타","star"],bib:["😋 빕 구르망","bib"],selected:["미쉐린 선정","sel"]};
+const SORTS=[["best","추천순"],["rating","평점순"],["reviews","리뷰 많은 순"],["near","가까운 순"]];
+function fscore(x){const g=x.g||{},r=num(g.r),n=num(g.n);let s=r&&n?(r*n+4.0*300)/(n+300):4.12;s+=({star:.5,bib:.3,selected:.15})[x.michelin]||0;return s}
 function renderFood(np){
   const el=$("#foodView"),strip=$("#foodStrip");if(!el)return;
   if(!np){el.innerHTML=`<div class="box empty">다음 여행지가 정해지면 현지 맛집을 골라 드릴게요.</div>`;strip.innerHTML="";return}
   if(db&&food.place!==np.id)subFood(np.id);
-  const all=food.items,saved=all.filter(x=>x.saved),L=fList();
-  // home strip
-  strip.innerHTML=all.length?`<a class="dealstrip" href="#food"><span class="ic" aria-hidden="true">${saved.length?"⭐":"🍜"}</span><span><b>${saved.length?`담아 둔 ${esc(np.name)} 맛집 ${saved.length}곳`:`${esc(np.name)} 현지 맛집 ${all.length}곳`}</b><small>${saved.length?esc(saved.slice(0,3).map(x=>x.name).join(" · ")):"관광객 덜 몰리는 로컬 맛집을 지도로 봐요"}</small></span><span class="go">지도 ›</span></a>`:"";
-  const cats=[...new Set(all.map(x=>x.cat))].filter(c=>FCAT[c]);
+  const all=food.items,saved=all.filter(x=>x.saved),L=fList(),M=MENUS.find(m=>m[0]===food.menu)||MENUS[0];
+  strip.innerHTML=all.length?`<a class="dealstrip" href="#food"><span class="ic" aria-hidden="true">${saved.length?"⭐":"🍜"}</span><span><b>${saved.length?`담아 둔 ${esc(np.name)} 맛집 ${saved.length}곳`:`${esc(np.name)}에서 오늘 뭐 먹지?`}</b><small>${saved.length?esc(saved.slice(0,3).map(x=>x.name).join(" · ")):"국수·밥·해산물… 메뉴를 고르면 평점 높은 곳을 골라 드려요"}</small></span><span class="go">맛집 ›</span></a>`:"";
   const askRun=food.ask.state==="running";
   const meChips=(food.map?.labels||[]).map(l=>`<button type="button" class="fchip" data-fme="${esc(l.t)}" aria-pressed="${food.me?.label===l.t}">${esc(l.t)}</button>`).join("");
-  el.innerHTML=`<div class="foodhead"><span class="k">현지 맛집 · 다음 여행지</span><h2>${esc(np.name)}에서 뭐 먹지? 🍜</h2><span class="k">관광객보다 현지인이 줄 서는 곳 위주로 골랐어요.</span></div>
-    <div class="box mapbox"><svg id="fmap" class="map" role="img" aria-label="${esc(np.name)} 맛집 지도"></svg>
+  const cnt=k=>all.filter(x=>k==="all"||x.menu===k).length;
+  const top=L[0];
+  el.innerHTML=`<div class="foodhead"><span class="k">현지 맛집 · ${esc(np.name)}</span><h2>오늘 뭐 먹지? ${M[2]}</h2><span class="k">메뉴를 고르면 미쉐린과 구글 평점·리뷰가 많은 곳 순으로 골라 드려요.</span></div>
+    <div class="menugrid" role="group" aria-label="메뉴">${MENUS.map(m=>`<button type="button" class="menubtn" data-fmenu="${m[0]}" aria-pressed="${food.menu===m[0]}"><span aria-hidden="true">${m[2]}</span>${m[1]}<small>${cnt(m[0])}곳</small></button>`).join("")}</div>
+    ${top&&food.sort==="best"&&food.filter==="all"?`<button type="button" class="pick" data-fshow="${esc(top.id)}"><span class="k">${esc(M[0]==="all"?"오늘의 1순위":M[1]+" 1순위")}</span><b>${esc(top.name)}</b><span>${top.dish?"🍽️ "+esc(top.dish):""}</span><span class="pm">${top.michelin?`<span class="mic ${MIC[top.michelin][1]}">${MIC[top.michelin][0]}</span>`:""}${top.g?`<span class="gr">★ ${num(top.g.r).toFixed(1)} · 리뷰 ${num(top.g.n).toLocaleString("ko-KR")}</span>`:""}${top.dist!=null?`<span class="gr">${top.dist<1?Math.round(top.dist*1000)+"m":top.dist.toFixed(1)+"km"}</span>`:""}</span></button>`:""}
+    <div class="box mapbox"><svg id="fmap" class="map" role="img" aria-label="${esc(np.name)} ${esc(M[1])} 맛집 지도"></svg>
       <div class="mapctl"><button type="button" data-fzoom="0.6" aria-label="확대">+</button><button type="button" data-fzoom="1.6" aria-label="축소">−</button><button type="button" data-ffit="1" aria-label="전체 보기" style="font-size:.8rem">⤢</button></div>
-      <div class="maphint"><span>${food.me?"📍 "+esc(food.me.label)+"에서 가까운 순":"지도를 탭하면 '지금 여기'로 찍혀요"}</span></div></div>
-    ${meChips?`<div class="box"><div class="box-head" style="margin-bottom:8px"><h2>📍 지금 어디쯤이에요?</h2>${food.me?`<button type="button" class="link" data-fme="">지우기</button>`:""}</div><div class="chips-row">${meChips}</div><p class="k" style="margin:8px 0 0">고르면 가까운 순으로 정렬하고, 그 근처로 추천도 받을 수 있어요.</p></div>`:""}
-    <div class="box"><div class="box-head"><h2>✨ 더 추천받기</h2></div>
-      ${askRun?`<div class="gen"><span class="spin" aria-hidden="true"></span><span>Claude가 ${food.me?esc(food.me.label)+" 근처":esc(np.name)} 로컬 맛집을 고르고 있어요…</span><button type="button" class="link" data-fstop="1">멈추기</button></div>`:food.ask.msg?`<div class="gen ${food.ask.state==="error"?"err":""}">${esc(food.ask.msg)}</div>`:""}
-      <div class="askrow">${["","아침","호커","해산물","디저트·카페","채식"].map(k=>`<button type="button" class="fchip" data-fkind="${k}" aria-pressed="${food.ask.kind===k}">${k||"아무거나"}</button>`).join("")}</div>
-      ${sampler&&canWrite?`<button type="button" class="btn primary" data-fask="1" ${askRun?"disabled":""}>${food.me?esc(food.me.label)+" 근처":esc(np.name)} 맛집 더 찾아 줘</button>`:`<p class="k" style="margin:0">${canWrite?"Claude 추천을 쓸 수 없는 화면이에요.":"보기 전용이라 추천을 받을 수 없어요."}</p>`}
-      <p class="k" style="margin:8px 0 0">Claude가 알고 있는 정보로 골라요. 가기 전에 구글 지도에서 영업 여부를 꼭 확인해 주세요.</p></div>
-    <div class="box"><div class="box-head"><h2>맛집 목록</h2><span class="k">${saved.length?`⭐ ${saved.length}곳 담음`:`${all.length}곳`}</span></div>
-      <div class="chips-row" style="margin-bottom:8px"><button type="button" class="fchip" data-ffilter="all" aria-pressed="${food.filter==="all"}">전체</button><button type="button" class="fchip" data-ffilter="saved" aria-pressed="${food.filter==="saved"}">⭐ 담은 곳</button>${cats.map(c=>`<button type="button" class="fchip" data-ffilter="${c}" aria-pressed="${food.filter===c}">${fcat(c)[0]}</button>`).join("")}</div>
-      ${!food.loaded?`<div class="empty">불러오는 중이에요…</div>`:food.err?`<div class="empty">맛집을 불러오지 못했어요.</div>`:!L.length?`<div class="empty">${food.filter==="saved"?"아직 담은 곳이 없어요. ☆ 담기를 눌러 보세요.":"아직 맛집이 없어요. 위에서 추천을 받아 보세요."}</div>`:
+      <div class="maphint"><span>${food.me?"📍 "+esc(food.me.label):"지도를 탭하면 '지금 여기'로 찍혀요"}</span></div></div>
+    ${meChips?`<div class="box"><div class="box-head" style="margin-bottom:8px"><h2>📍 지금 어디쯤이에요?</h2>${food.me?`<button type="button" class="link" data-fme="">지우기</button>`:""}</div><div class="chips-row">${meChips}</div><p class="k" style="margin:8px 0 0">고르면 가까운 순으로 보여 드리고, 그 근처로 추천도 받을 수 있어요.</p></div>`:""}
+    <div class="box"><div class="box-head"><h2>${M[2]} ${esc(M[1])} 맛집</h2><span class="k">${L.length}곳</span></div>
+      <div class="chips-row" style="margin-bottom:6px">${SORTS.map(s=>`<button type="button" class="fchip" data-fsort="${s[0]}" aria-pressed="${food.sort===s[0]}">${s[1]}</button>`).join("")}</div>
+      <div class="chips-row" style="margin-bottom:8px"><button type="button" class="fchip" data-ffilter="all" aria-pressed="${food.filter==="all"}">모두</button><button type="button" class="fchip" data-ffilter="michelin" aria-pressed="${food.filter==="michelin"}">미쉐린만</button><button type="button" class="fchip" data-ffilter="local" aria-pressed="${food.filter==="local"}">현지인 위주</button><button type="button" class="fchip" data-ffilter="saved" aria-pressed="${food.filter==="saved"}">⭐ 담은 곳</button></div>
+      ${!food.loaded?`<div class="empty">불러오는 중이에요…</div>`:food.err?`<div class="empty">맛집을 불러오지 못했어요.</div>`:!L.length?`<div class="empty">${food.filter==="saved"?"아직 담은 곳이 없어요. ☆ 담기를 눌러 보세요.":"조건에 맞는 곳이 없어요. 아래에서 추천을 받아 보세요."}</div>`:
       L.map((x,i)=>`<div class="fcard ${food.sel===x.id?"sel":""}" id="fc-${esc(x.id)}"><span class="no" style="background:${fcat(x.cat)[1]}">${i+1}</span><div style="min-width:0">
         <h3>${esc(x.name)}<small>${esc(x.en||"")}</small></h3>
-        <div class="meta"><span>${esc(fcat(x.cat)[0])}</span><span>${esc(x.area||"")}${x.dist!=null?` · ${x.dist<1?Math.round(x.dist*1000)+"m":x.dist.toFixed(1)+"km"}`:""}</span><span>${"$".repeat(Math.min(3,Math.max(1,num(x.price)||1)))}</span>${x.crowd==="local"?`<span class="loc">현지인 위주</span>`:`<span>현지인+여행자</span>`}${x.by==="claude"?`<span class="ai">✨ AI 추천 · 확인 필요</span>`:""}</div>
-        ${x.dish?`<p class="dish">🍽️ ${esc(x.dish)}</p>`:""}<p>${esc(x.why||"")}</p>${x.when?`<p class="k" style="margin-top:4px">🕒 ${esc(x.when)}</p>`:""}
-        <div class="acts">${canWrite?`<button type="button" class="btn ${x.saved?"on":""}" data-fsave="${esc(x.id)}" aria-pressed="${!!x.saved}">${x.saved?"⭐ 담았어요":"☆ 담기"}</button><button type="button" class="btn ${x.been?"been":""}" data-fbeen="${esc(x.id)}" aria-pressed="${!!x.been}">${x.been?"✓ 가 봤어요":"가 봤어요"}</button>`:""}<button type="button" class="btn" data-fshow="${esc(x.id)}">지도에서 보기</button><a class="btn" href="${esc(gmaps(x,np))}" target="_blank" rel="noopener">구글 지도 ↗</a></div></div></div>`).join("")}
+        <div class="meta">${x.michelin&&MIC[x.michelin]?`<span class="mic ${MIC[x.michelin][1]}">${MIC[x.michelin][0]}</span>`:""}${x.g&&num(x.g.r)?`<span class="gr">★ ${num(x.g.r).toFixed(1)} · 리뷰 ${num(x.g.n).toLocaleString("ko-KR")}</span>`:""}<span>${esc(x.area||"")}${x.dist!=null?` · ${x.dist<1?Math.round(x.dist*1000)+"m":x.dist.toFixed(1)+"km"}`:""}</span><span>${"$".repeat(Math.min(3,Math.max(1,num(x.price)||1)))}</span>${x.crowd==="local"?`<span class="loc">현지인 위주</span>`:""}${x.by==="claude"?`<span class="ai">✨ AI 추천 · 확인 필요</span>`:""}</div>
+        ${x.dish?`<p class="dish">🍽️ ${esc(x.dish)}</p>`:""}${x.why?`<p>${esc(x.why)}</p>`:""}${x.when?`<p class="k" style="margin-top:4px">🕒 ${esc(x.when)}</p>`:""}
+        <div class="acts">${canWrite?`<button type="button" class="btn ${x.saved?"on":""}" data-fsave="${esc(x.id)}" aria-pressed="${!!x.saved}">${x.saved?"⭐ 담았어요":"☆ 담기"}</button><button type="button" class="btn ${x.been?"been":""}" data-fbeen="${esc(x.id)}" aria-pressed="${!!x.been}">${x.been?"✓ 가 봤어요":"가 봤어요"}</button>`:""}<button type="button" class="btn" data-fshow="${esc(x.id)}">지도</button><a class="btn" href="${esc(gmaps(x,np))}" target="_blank" rel="noopener">구글 지도 ↗</a></div></div></div>`).join("")}
     </div>
-    <p class="note">위치는 대략적이에요. 정확한 위치와 영업시간은 구글 지도로 확인해 주세요. 지도 경계: geoBoundaries (CC BY 4.0).</p>`;
+    <div class="box"><div class="box-head"><h2>✨ 더 추천받기</h2></div>
+      ${askRun?`<div class="gen"><span class="spin" aria-hidden="true"></span><span>Claude가 ${food.me?esc(food.me.label)+" 근처":esc(np.name)} ${esc(M[0]==="all"?"":M[1])} 맛집을 고르고 있어요…</span><button type="button" class="link" data-fstop="1">멈추기</button></div>`:food.ask.msg?`<div class="gen ${food.ask.state==="error"?"err":""}">${esc(food.ask.msg)}</div>`:""}
+      ${sampler&&canWrite?`<button type="button" class="btn primary" data-fask="1" ${askRun?"disabled":""}>${food.me?esc(food.me.label)+" 근처":esc(np.name)} ${esc(M[0]==="all"?"":M[1]+" ")}맛집 더 찾아 줘</button>`:`<p class="k" style="margin:0">${canWrite?"Claude 추천을 쓸 수 없는 화면이에요.":"보기 전용이라 추천을 받을 수 없어요."}</p>`}
+      <p class="k" style="margin:8px 0 0">앱 안의 Claude는 인터넷 검색을 못 해서 평점 없이 아는 곳만 골라요. 가기 전에 구글 지도에서 꼭 확인해 주세요.</p></div>
+    <p class="note">평점·리뷰 수는 구글 지도, 배지는 미쉐린 가이드 말레이시아 기준(2026-11-26 조사)이에요. 위치는 대략적이니 길 찾기는 구글 지도로 해 주세요. 지도 경계: geoBoundaries (CC BY 4.0).</p>`;
   requestAnimationFrame(drawMap);
 }
 async function fUpdate(id,patch){const i=food.items.findIndex(x=>x.id===id);if(i<0)return;food.items[i]={...food.items[i],...patch};render();if(!db)return;try{await db.collection("food").doc(id).update({...patch,updatedAt:new Date().toISOString()})}catch(_){setStatus("저장하지 못했어요. 잠시 후 다시 시도해 주세요.")}}
@@ -508,7 +531,7 @@ async function askFood(){
   const np=nextPlace();if(!np||!sampler||!db)return;
   foodCtl=new AbortController();food.ask={...food.ask,state:"running",msg:""};render();
   const names=food.items.map(x=>x.en||x.name).slice(0,40).join(", ");
-  const kind=food.ask.kind;
+  const MM=MENUS.find(m=>m[0]===food.menu);const kind=MM&&MM[0]!=="all"?MM[1]:"";
   const prompt=`당신은 ${np.en||np.name} 현지 음식을 잘 아는 친구예요. 아래 여행자에게 현지 맛집을 추천해 주세요.
 
 도시: ${np.name} (${np.en}), ${np.country}
@@ -517,7 +540,7 @@ ${food.me?`지금 있는 곳: ${food.me.label} (위도 ${food.me.lat.toFixed(4)}
 ${kind?`원하는 종류: ${kind}`:""}
 이미 목록에 있는 곳(다시 추천하지 마세요): ${names||"없음"}
 
-조건: 관광객이 몰리는 유명 맛집·체인·인스타 맛집은 빼고, 현지인이 꾸준히 찾고 평이 좋은 곳. 실제로 있다고 확신하는 곳만 넣고, 확신이 없으면 빼세요. 3~5곳.
+조건: 미쉐린 가이드에 오른 곳이나 리뷰가 많고 평점이 높은 곳 위주로, 체인·인스타 맛집은 빼고. 실제로 있다고 확신하는 곳만 넣고, 확신이 없으면 빼세요. 3~5곳.
 다음 형식의 JSON 객체 하나만 답해 주세요.
 {"items":[{"name":"한국어로 읽은 이름","en":"구글 지도에서 찾을 수 있는 현지 상호","area":"동네 이름(한국어)","lat":위도숫자,"lng":경도숫자,"cat":"hawker|mamak|nyonya|seafood|indian|dessert|cafe|local 중 하나","dish":"꼭 시킬 메뉴","why":"현지인이 좋아하는 이유 한두 문장","price":1~3,"when":"가기 좋은 시간","crowd":"local 또는 mixed"}]}`;
   try{
@@ -525,7 +548,7 @@ ${kind?`원하는 종류: ${kind}`:""}
     const ref=food.items.length?food.items:(food.map?.labels||[]);
     const cLat=ref.length?ref.reduce((a,x)=>a+x.lat,0)/ref.length:null,cLng=ref.length?ref.reduce((a,x)=>a+x.lng,0)/ref.length:null;
     const have=new Set(food.items.map(x=>String(x.en||x.name).toLowerCase()));
-    const items=(Array.isArray(r?.items)?r.items:[]).slice(0,6).map(x=>({place:np.id,name:String(x?.name||"").slice(0,50),en:String(x?.en||"").slice(0,70),area:String(x?.area||"").slice(0,30),lat:Number(x?.lat),lng:Number(x?.lng),cat:FCAT[x?.cat]?x.cat:"local",dish:String(x?.dish||"").slice(0,60),why:String(x?.why||"").slice(0,160),price:Math.min(3,Math.max(1,Math.round(num(x?.price))||1)),when:String(x?.when||"").slice(0,40),crowd:x?.crowd==="local"?"local":"mixed",by:"claude",saved:false,addedAt:new Date().toISOString()}))
+    const items=(Array.isArray(r?.items)?r.items:[]).slice(0,6).map(x=>({place:np.id,name:String(x?.name||"").slice(0,50),en:String(x?.en||"").slice(0,70),area:String(x?.area||"").slice(0,30),lat:Number(x?.lat),lng:Number(x?.lng),cat:FCAT[x?.cat]?x.cat:"local",dish:String(x?.dish||"").slice(0,60),why:String(x?.why||"").slice(0,160),price:Math.min(3,Math.max(1,Math.round(num(x?.price))||1)),when:String(x?.when||"").slice(0,40),crowd:x?.crowd==="local"?"local":"mixed",menu:food.menu!=="all"?food.menu:"",by:"claude",saved:false,addedAt:new Date().toISOString()}))
       .filter(x=>x.name&&okLL(x)&&!have.has(String(x.en||x.name).toLowerCase())&&(cLat==null||(Math.abs(x.lat-cLat)<0.6&&Math.abs(x.lng-cLng)<0.6)));
     if(!items.length)throw{code:"empty"};
     for(const x of items){const slug=String(x.en||x.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||String(Date.now());await db.collection("food").doc(`${np.id}__ai-${slug}`).set(x)}
@@ -543,10 +566,11 @@ document.addEventListener("click",e=>{
   if(d.fzoom){zoomFood(Number(d.fzoom));return}
   if(d.ffit){fitFood();drawMap();return}
   if(d.ffilter){food.filter=d.ffilter;food.view=null;render();return}
-  if(d.fkind!==undefined){food.ask={...food.ask,kind:d.fkind};render();return}
+  if(d.fmenu){food.menu=d.fmenu;food.sel=null;food.view=null;food.ask={...food.ask,msg:""};render();return}
+  if(d.fsort){food.sort=d.fsort;if(d.fsort==="near"&&!food.me){const l=(food.map?.labels||[])[0];if(l)food.me={lat:l.lat,lng:l.lng,label:l.t}}render();return}
   if(d.fask){askFood();return}
   if(d.fstop){foodCtl?.abort();return}
-  if(d.fme!==undefined){const l=(food.map?.labels||[]).find(x=>x.t===d.fme);food.me=l?{lat:l.lat,lng:l.lng,label:l.t}:null;if(l){const [x,y]=proj(l.lat,l.lng);food.view={cx:x,cy:y,w:Math.min(food.view?.w||40,40)}}render();return}
+  if(d.fme!==undefined){const l=(food.map?.labels||[]).find(x=>x.t===d.fme);food.me=l?{lat:l.lat,lng:l.lng,label:l.t}:null;food.sort=l?"near":(food.sort==="near"?"best":food.sort);if(l){const [x,y]=proj(l.lat,l.lng);food.view={cx:x,cy:y,w:Math.min(food.view?.w||40,40)}}render();return}
   if(d.fsave){const x=food.items.find(i=>i.id===d.fsave);if(x)fUpdate(x.id,{saved:!x.saved,savedAt:!x.saved?new Date().toISOString():null});return}
   if(d.fbeen){const x=food.items.find(i=>i.id===d.fbeen);if(x)fUpdate(x.id,{been:!x.been});return}
   if(d.fshow){selFood(d.fshow,true);return}
@@ -559,7 +583,7 @@ document.addEventListener("pointerup",e=>{const g=food.drag;if(!g||g.id!==e.poin
   if(g.pin){selFood(g.pin,false);return}
   const r=svg.getBoundingClientRect(),u=food.view.w/r.width,vh=food.view.w*r.height/r.width;
   const x=food.view.cx-food.view.w/2+(e.clientX-r.left)*u,y=food.view.cy-vh/2+(e.clientY-r.top)*u;const ll=unproj(x,y);
-  food.me={lat:ll.lat,lng:ll.lng,label:"지도에서 찍은 곳"};render()});
+  food.me={lat:ll.lat,lng:ll.lng,label:"지도에서 찍은 곳"};food.sort="near";render()});
 document.addEventListener("pointercancel",()=>{food.drag=null});
 document.addEventListener("wheel",e=>{if(!(e.target.closest&&e.target.closest("#fmap")))return;e.preventDefault();zoomFood(e.deltaY>0?1.2:1/1.2)},{passive:false});
 document.addEventListener("keydown",e=>{const p=e.target.closest&&e.target.closest(".pin");if(p&&(e.key==="Enter"||e.key===" ")){e.preventDefault();selFood(p.dataset.fpin,false)}});
