@@ -1,7 +1,7 @@
 <title>버킷리스트 여행 예산</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Jua&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap">
 <style>
 /* Layout: mobile-first column. Home = next destination hero + plan checklist + budget for that trip only + "after that" carousel. Floating bottom tab bar like the user's portfolio app. */
 :root{
@@ -206,12 +206,199 @@ form.logp input{font:inherit;font-size:.85rem;color:var(--fg);background:var(--s
 .fcard .meta span.mic.sel,.pick .mic.sel{background:color-mix(in srgb,#c8102e 14%,var(--box));color:#c8102e}
 .fcard .meta span.gr,.pick .gr{background:color-mix(in srgb,var(--sun) 28%,var(--box));color:var(--fg)}
 .askrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+/* ===== v11 refined layout: quiet porcelain ground, ink type, photo-led hero, serif place names, one lagoon accent + champagne detail ===== */
+:root{
+  --bg:#f3f4f6; --box:#ffffff; --fg:#121a2b; --muted:#6a7283; --line:#e4e7ec; --soft:#eef0f3;
+  --sea:#0d6e78; --sea-deep:#0d6e78; --sun:#b08d57; --coral:#c4513b; --leaf:#2f8a62; --sky1:#1d3557; --sky2:#0d6e78;
+  --on-accent:#ffffff; --nav:rgba(18,26,43,.94); --navfg:rgba(255,255,255,.62); --shadow:0 10px 30px rgba(18,26,43,.18);
+  --mapsea:#dde6ee; --mapland:#fbfbfc; --maplandedge:#cbd3de; --mic:#b3121e;
+  --c1:#121a2b; --c2:#0d6e78; --c3:#b08d57; --c4:#5b6b86; --c5:#9db8bf; --c6:#d8c6a4; --c7:#c9ced8;
+  --f:"IBM Plex Sans KR",system-ui,-apple-system,sans-serif; --fd:"Noto Serif KR","IBM Plex Sans KR",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b111c; --box:#141c2b; --fg:#eef1f6; --muted:#98a1b3; --line:#233046; --soft:#1a2335;
+  --sea:#5cc2c9; --sea-deep:#5cc2c9; --sun:#d3b27b; --coral:#e2806a; --leaf:#62c393; --sky1:#132238; --sky2:#0d4f57;
+  --on-accent:#0b111c; --nav:rgba(26,35,53,.95); --navfg:rgba(255,255,255,.6); --shadow:0 10px 30px rgba(0,0,0,.5);
+  --mapsea:#0f1a2a; --mapland:#1b2436; --maplandedge:#2c3850; --mic:#ff6b6b;
+  --c1:#eef1f6; --c2:#5cc2c9; --c3:#d3b27b; --c4:#8193b3; --c5:#3c7b84; --c6:#8a7550; --c7:#3a465e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b111c; --box:#141c2b; --fg:#eef1f6; --muted:#98a1b3; --line:#233046; --soft:#1a2335;
+  --sea:#5cc2c9; --sea-deep:#5cc2c9; --sun:#d3b27b; --coral:#e2806a; --leaf:#62c393; --sky1:#132238; --sky2:#0d4f57;
+  --on-accent:#0b111c; --nav:rgba(26,35,53,.95); --navfg:rgba(255,255,255,.6); --shadow:0 10px 30px rgba(0,0,0,.5);
+  --mapsea:#0f1a2a; --mapland:#1b2436; --maplandedge:#2c3850; --mic:#ff6b6b;
+  --c1:#eef1f6; --c2:#5cc2c9; --c3:#d3b27b; --c4:#8193b3; --c5:#3c7b84; --c6:#8a7550; --c7:#3a465e; color-scheme:dark}
+body{font-size:15px;letter-spacing:-.005em}
+.wrap{gap:18px}
+.view,.stack{gap:16px}
+.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.lbl{display:block;font-size:.66rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.top{padding:6px 2px 0}
+.top h1{font-family:var(--fd);font-weight:600;font-size:1.3rem;letter-spacing:-.01em;display:flex;flex-direction:column;line-height:1.15}
+.top h1 span{font-family:var(--f);font-size:.64rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.seg{background:var(--box);border:1px solid var(--line);border-radius:99px;padding:3px}
+.seg button{border-radius:99px;padding:4px 11px}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);box-shadow:none}
+.box{border-radius:18px;padding:20px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(18,26,43,.04)}
+.box-head{align-items:flex-start;margin-bottom:14px}
+.box-head h2,.sec-title{font-family:var(--fd);font-weight:600;font-size:1.12rem;letter-spacing:-.01em}
+.sec-title{margin:8px 2px -6px}
+.ih{display:flex;align-items:center;gap:8px}
+.ih .i{color:var(--sea)}
+.link{color:var(--fg);font-weight:600;font-size:.8rem;border-bottom:1px solid var(--line);padding:0 0 1px;border-radius:0}
+.link.subtle{display:inline-flex;gap:4px;align-items:center;color:var(--muted);border:0}
+.link.subtle .i{width:14px;height:14px}
+.k{font-size:.78rem}
+.note{font-size:.7rem;text-align:center;opacity:.8}
+.btn{border-radius:10px;font-weight:600}
+.btn.primary{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+.fchip{border-radius:99px;font-size:.78rem;padding:5px 12px;color:var(--muted)}
+.fchip[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+/* hero */
+.hero{border-radius:24px;padding:20px;min-height:400px;background:linear-gradient(165deg,var(--sky1),var(--sky2));color:#fff;justify-content:space-between;box-shadow:0 18px 40px -18px rgba(18,26,43,.55)}
+.hero.photo{min-height:440px}
+.hero svg.scene{display:none}
+.hero-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero .eyebrow{background:none;padding:0;color:rgba(255,255,255,.88);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
+.hero .dday{position:static;transform:none;font-family:var(--f);font-size:.8rem;font-weight:600;letter-spacing:.04em;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:5px 12px;border-radius:99px}
+.hero-main{position:relative;display:flex;flex-direction:column;gap:2px}
+.hero .en{color:rgba(255,255,255,.85);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
+.hero h2,.hero.photo h2{font-family:var(--fd);font-weight:600;font-size:3.1rem;letter-spacing:-.02em;color:#fff;margin:2px 0 14px;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.hfacts{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.28);padding-top:12px;gap:8px}
+.fact{position:relative;display:flex;flex-direction:column;gap:1px;font-size:.88rem;font-weight:600;color:#fff;min-width:0}
+.fact>span{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);font-weight:500}
+.fact .ghost{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;border:0}
+.hero .credit{position:absolute;right:16px;bottom:auto;top:46px;font-size:.58rem;color:rgba(255,255,255,.6)}
+/* strips */
+.dealstrip{border:1px solid var(--line);border-radius:16px;padding:12px 16px;gap:12px}
+.dealstrip.on{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 7%,var(--box))}
+.dealstrip .ic{width:36px;height:36px;border-radius:11px;background:var(--soft);display:grid;place-items:center;color:var(--sea)}
+.dealstrip.on .ic{color:var(--coral)}
+.dealstrip b{font-weight:600;font-size:.92rem}
+.dealstrip .go{color:var(--muted);font-weight:600;font-size:.78rem}
+.dealstrip .go::after{content:" →"}
+/* checklist */
+.ring{width:48px;height:48px;flex:none}
+.ring circle{fill:none;stroke-width:3.5}
+.ring-bg{stroke:var(--soft)}
+.ring-fg{stroke:var(--sea);stroke-linecap:round;transition:stroke-dashoffset .4s}
+.ring text{fill:var(--fg);font:600 9.5px var(--f);text-anchor:middle;dominant-baseline:central}
+.todo label{padding:11px 0;grid-template-columns:22px minmax(0,1fr) auto}
+.todo input{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--c7)}
+.todo input:checked{background:var(--sea);border-color:var(--sea)}
+.todo input:checked::after{width:5px;height:9px;border-width:0 2px 2px 0}
+.todo .t{font-size:.9rem}
+.todo .when{font-size:.72rem;color:var(--muted);font-weight:500}
+.rowlinks{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.tipd{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.tipd summary{cursor:pointer;font-size:.8rem;font-weight:600;color:var(--muted);list-style:none}
+.tipd summary::-webkit-details-marker{display:none}
+.tipd summary::after{content:" +";color:var(--sea)}
+.tipd[open] summary::after{content:" −"}
+.tipd p{margin:6px 0 0;font-size:.86rem;color:var(--fg)}
+/* budget */
+.btotal{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.btotal b{font-size:2rem;font-weight:600;letter-spacing:-.03em}
+.sbar{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px;margin-bottom:12px}
+.sbar i{display:block;min-width:3px}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;font-size:.8rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:7px;min-width:0}
+.legend i{width:8px;height:8px;border-radius:50%;flex:none}
+.legend b{margin-left:auto;color:var(--fg);font-weight:600}
+.save-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:.8rem;color:var(--muted);flex-wrap:wrap}
+.save-row b{color:var(--fg);font-size:.95rem}
+.bline{grid-template-columns:28px minmax(0,1fr) auto;padding:10px 0}
+.bline .ic{width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--sea)}
+.bline .ic .i{width:15px;height:15px}
+.bline .a{font-weight:600}
+/* carousel */
+.carousel{gap:12px}
+.mini{width:172px;padding:0;background:none;gap:3px;color:var(--fg);text-decoration:none}
+.mini .thumb{height:128px;border-radius:16px;margin:0 0 8px;background-color:var(--soft);background-size:cover;background-position:center}
+.mini .no{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.mini b{font-family:var(--fd);font-weight:600;font-size:1.12rem}
+/* route */
+.stop.now .pin{background:var(--sea);box-shadow:0 0 0 4px color-mix(in srgb,var(--sea) 22%,transparent)}
+.stop.done .pin{background:var(--fg);color:var(--bg)}
+.stop .tag{color:var(--sea)}
+.months i.on{background:var(--sun)}
+.region-h{letter-spacing:.14em;text-transform:uppercase;font-size:.64rem}
+/* nav */
+nav.tabs{border-radius:22px;padding:6px;box-shadow:var(--shadow)}
+nav.tabs a{color:var(--navfg);font-size:.66rem;letter-spacing:.02em}
+nav.tabs a[aria-current="page"]{color:#fff;background:rgba(255,255,255,.12)}
+nav.tabs svg{stroke-width:1.6}
+/* deals */
+.dealhead{background:linear-gradient(160deg,var(--sky1),var(--sky2));border-radius:22px;padding:22px 20px;gap:8px}
+.dealhead .lbl{color:rgba(255,255,255,.7)}
+.dealhead h2{font-family:var(--fd);font-weight:600;font-size:2.1rem;letter-spacing:-.02em}
+.dealhead .route{font-weight:500;font-size:.9rem;color:rgba(255,255,255,.9)}
+.dealhead .route svg{stroke-width:1.6}
+.hot{border:1px solid var(--coral);background:color-mix(in srgb,var(--coral) 8%,var(--box));border-radius:14px;font-weight:600;color:var(--coral)}
+.hot .big .i{width:22px;height:22px}
+.calm{border-radius:14px;font-size:.82rem}
+.badge{font-size:.72rem;padding:3px 9px}
+.badge.deal{background:var(--coral)}
+.badge.good{background:color-mix(in srgb,var(--leaf) 16%,var(--box))}
+.pricebig b{font-weight:600;letter-spacing:-.03em}
+.rangebar .track{background:linear-gradient(90deg,var(--leaf),var(--sun) 55%,var(--coral));height:6px;top:14px}
+.golinks a{border-radius:10px;font-size:.78rem;font-weight:600}
+/* food */
+.foodhead{background:none;color:var(--fg);padding:2px 2px 0;border-radius:0;gap:0}
+.foodhead h2{font-family:var(--fd);font-weight:600;font-size:1.9rem;letter-spacing:-.02em}
+.menugrid{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:2px}
+.menubtn{background:var(--box);border:1px solid var(--line);border-radius:14px;padding:10px 2px 8px;font-size:.72rem;font-weight:600;gap:4px;min-width:46px}
+.menubtn .i{width:22px;height:22px;stroke-width:1.5;color:var(--sea)}
+.menubtn small{font-size:.62rem}
+.menubtn[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg);box-shadow:none}
+.menubtn[aria-pressed="true"] .i{color:var(--bg)}
+.menubtn[aria-pressed="true"] small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.menubtn{flex:1 0 58px}
+.pick{border:1px solid var(--line);background:var(--box);border-radius:18px;padding:16px 18px;gap:4px}
+.pick .lbl{color:var(--sun)}
+.pick b{font-family:var(--fd);font-weight:600;font-size:1.35rem}
+.mic,.gr{font-weight:600;font-size:.7rem;padding:2px 8px}
+.fcard .meta span.mic,.pick .mic{background:var(--mic);color:#fff}
+.fcard .meta span.mic.sel,.pick .mic.sel{background:transparent;border:1px solid var(--mic);color:var(--mic)}
+.fcard .meta span.gr,.pick .gr{background:transparent;padding:2px 0;display:inline-flex;align-items:center;gap:3px;color:var(--fg);font-size:.78rem}
+.gr .i{width:13px;height:13px;fill:var(--sun);stroke:var(--sun)}
+.gr em{font-style:normal;color:var(--muted);font-weight:400}
+.fcard{grid-template-columns:26px minmax(0,1fr);gap:4px 12px;padding:16px 0}
+.fcard .no{width:24px;height:24px;font-size:.7rem}
+.fcard h3{font-size:.98rem;font-weight:600}
+.fcard h3 small{display:block;margin:1px 0 0;font-size:.72rem}
+.fcard .meta{gap:4px 8px;margin:6px 0 4px}
+.fcard .meta span{background:none;padding:0;font-weight:500;font-size:.72rem}
+.fcard .meta span.loc{background:none;color:var(--leaf)}
+.fcard .meta span.ai{background:none;color:var(--sun)}
+.fcard .meta span.mic{padding:1px 7px;border-radius:6px;font-size:.68rem}
+.fcard .no{background:var(--soft);color:var(--fg)}
+.fcard .no.m{background:var(--mic);color:#fff}
+.map .pin circle{fill:var(--fg)}
+.map .pin.m circle{fill:var(--mic)}
+.map .pin.sel circle{fill:var(--sea);stroke:var(--box)}
+.map .pin text{fill:var(--bg)}
+.map .pin.m text{fill:#fff}
+.fcard .dish{font-size:.84rem;font-weight:500;color:var(--fg);margin:2px 0 0}
+.fcard .why{font-size:.82rem;color:var(--muted);margin-top:4px}
+.fcard.sel{background:none;margin:0;padding-left:0;padding-right:0}
+.fcard.sel h3{color:var(--sea)}
+.fcard .acts{gap:6px;margin-top:10px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:32px;min-width:32px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--box);color:var(--muted);font:inherit;font-size:.76rem;font-weight:600;cursor:pointer;text-decoration:none}
+.ibtn .i{width:16px;height:16px}
+.ibtn.wide{margin-left:auto;color:var(--fg)}
+.ibtn.on{color:var(--sun);border-color:var(--sun)}
+.ibtn.on .i{fill:var(--sun)}
+.ibtn.been{color:var(--leaf);border-color:var(--leaf)}
+.map{height:300px}
+.map .savedot{fill:var(--sun);stroke:#fff;vector-effect:non-scaling-stroke;stroke-width:1.5}
+.mapbox{border-radius:18px}
+.mapctl button{border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,.12);font-weight:500}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
 
 <div class="wrap">
   <div class="top">
-    <h1 id="greet">어디로 떠나볼까요?</h1>
+    <h1 id="greet"><span>My Travel</span>나의 여행</h1>
     <div class="seg" role="group" aria-label="통화"><button type="button" id="curKrw" aria-pressed="true">₩</button><button type="button" id="curUsd" aria-pressed="false">$</button></div>
   </div>
 
@@ -222,7 +409,7 @@ form.logp input{font:inherit;font-size:.85rem;color:var(--fg);background:var(--s
     <div id="foodStrip"></div>
     <div class="box" id="planBox"></div>
     <div class="box" id="budgetBox"></div>
-    <h2 class="sec-title"><span>그다음 여행지</span><a class="link" href="#route">전체 여정 ›</a></h2>
+    <h2 class="sec-title"><span>그다음 여정</span><a class="link" href="#route">전체 보기</a></h2>
     <div class="carousel" id="after"></div>
   </section>
 
@@ -241,7 +428,6 @@ form.logp input{font:inherit;font-size:.85rem;color:var(--fg);background:var(--s
   <section class="view" data-view="more" hidden>
     <div class="box"><div class="box-head"><h2>환율</h2></div><div class="k" id="fxText"></div></div>
     <div class="box"><div class="box-head"><h2>다녀온 곳</h2></div><div id="doneList" class="k"></div></div>
-    <p class="note">경비는 1인 기준 추정치예요. 다음 여행지만 항목별로 미리 채워 두고, 나머지는 그 여행이 다가오면 채워요. 2단계에서 실제 최저가로 바뀌어요.</p>
   </section>
   <p class="note" id="status"></p>
 </div>
@@ -259,7 +445,20 @@ const REGIONS={sea:"동남아",ea:"동아시아",ceu:"중·동유럽",med:"지�
 const DEFAULT_TODO=[
  {t:"출발 날짜 정하기",w:"지금"},{t:"항공권 최저가 알림 켜기",w:"지금",s:"2단계에서 연결돼요"},{t:"항공권 예약",w:"6~8주 전"},{t:"한 달 숙소 예약",w:"4~6주 전",s:"월 단위 할인 숙소 위주로"},
  {t:"입국 요건 확인",w:"4주 전"},{t:"여행자 보험 가입",w:"2주 전"},{t:"현지 유심·eSIM 준비",w:"1주 전"},{t:"가 보고 싶은 곳·맛집 담기",w:"1주 전",s:"3단계에서 추천해 드려요"}];
-const ICONS={flight:"✈️",rent:"🏠",food:"🍜",move:"🛵",fun:"🎟️",etc:"📱",living:"🧺"};
+const PATHS={plane:"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z",
+ home:"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",bowl:"M3 11h18a9 9 0 0 1-18 0zM14 3 9.5 10M20 4l-6.5 6",rice:"M3 12h18a9 9 0 0 1-18 0zM6.5 12a5.5 4 0 0 1 11 0",
+ bus:"M6 17h12V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2zM6 11h12M8.5 20v-3M15.5 20v-3",ticket:"M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v8a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2zM14 6v12",
+ phone:"M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2",bag:"M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0",shield:"M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+ fish:"M2 12c3-5 9-7 14-3l4-3v12l-4-3c-5 4-11 2-14-3zM14 11h.01",pot:"M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 10h20M9 6.5c0-1.4 1.3-2.5 3-2.5s3 1.1 3 2.5",
+ dumpling:"M3 15c0-5 4-9 9-9s9 4 9 9zM8 15c0-3 1.8-5.5 4-6M12 9c2.2.5 4 3 4 6",cup:"M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h1a2 2 0 0 1 0 4h-1M9 3v2M13 3v2",
+ grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",star:"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z",
+ check:"M5 12.5l4.5 4.5L19 7.5",pin:"M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 10.01h.01",ext:"M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+ spark:"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z",flame:"M12 21c4 0 7-2.7 7-6.7 0-3.8-2.6-6-4.5-8.3-.6 2.3-1.8 3.5-3 4C11 7.5 10 5 9.5 3 6.5 5.5 5 9 5 14.3 5 18.3 8 21 12 21z",
+ search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",bed:"M3 18V7M3 13h18v5M21 18v-4a3 3 0 0 0-3-3h-7v2M7 11.5a1.5 1.5 0 1 0 0-.01"};
+const ic=(k,c="")=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[k]||PATHS.grid}"/></svg>`;
+const ICONS={flight:ic("plane"),rent:ic("home"),food:ic("bowl"),move:ic("bus"),fun:ic("ticket"),etc:ic("phone"),living:ic("bag")};
+const SHORT={flight:"항공",rent:"숙소",food:"식비",move:"교통",fun:"관광",etc:"기타",living:"생활비"};
+let planOpen=false,budOpen=false;
 let places=[],db=null,canWrite=true,editingBudget=false,monthFilter=0,fx=1450,cur="krw";
 let sampler=null,gen={id:null,state:"idle",msg:""},genCtl=null;const autoTried=new Set();
 const $=s=>document.querySelector(s);
@@ -293,45 +492,46 @@ function render(){
   $("#curKrw").setAttribute("aria-pressed",cur==="krw");$("#curUsd").setAttribute("aria-pressed",cur==="usd");
   const all=sorted(), np=nextPlace();
   // hero
-  if(!np){$("#hero").innerHTML=`<div class="box empty">${places.length?"여정을 모두 다녀왔어요! 🎉":"여행지를 불러오는 중이에요."}</div>`;$("#planBox").innerHTML="";$("#budgetBox").innerHTML="";$("#after").innerHTML="";}
+  if(!np){$("#hero").innerHTML=`<div class="box empty">${places.length?"여정을 모두 다녀왔어요":"여행지를 불러오는 중이에요."}</div>`;$("#planBox").innerHTML="";$("#budgetBox").innerHTML="";$("#after").innerHTML="";}
   else{
     const dd=dday(np.month), prev=byId(np.from);
     const ph=np.photo&&typeof np.photo.url==="string"&&np.photo.url.startsWith("/_blob/")?np.photo:null;
-    $("#hero").innerHTML=`<div class="hero ${ph?"photo":""}" ${ph?`style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55)),url('${esc(ph.url)}')"`:""}>${ph?"":scene()}${ph&&ph.credit?`<span class="credit">📷 ${esc(ph.credit)}</span>`:""}
-      ${dd!==null?`<div class="dday">${dd>0?"D-"+dd:"떠나는 달!"}</div>`:""}
-      <div><span class="eyebrow">다음 여행지 · #${np.order+1} · ${esc(REGIONS[np.region]||"")}</span>
-      <h2>${esc(np.name)}</h2><div class="en">${esc(np.en)}, ${esc(np.country)} · 한 달 살기</div></div>
-      <div class="chips"><span class="chip">추천 시기 ${rangeLabel(np.bestMonths)}</span>
-        ${canWrite?`<label class="chip" style="display:inline-flex;gap:6px;align-items:center">출발 <input id="monthInput" type="month" value="${esc(np.month||"")}" style="border:0;background:transparent;font:inherit;color:inherit;width:8.6em"></label>`:`<span class="chip">출발 ${esc(np.month||"미정")}</span>`}
-        <span class="chip">${esc(prev?.name||"싱가포르")}에서 출발</span></div>
-      ${np.tip?`<div class="tip">💡 ${esc(np.tip)}</div>`:""}
-    </div>`;
+    $("#hero").innerHTML=`<article class="hero ${ph?"photo":""}" ${ph?`style="background-image:linear-gradient(180deg,rgba(8,14,26,.28) 0%,rgba(8,14,26,0) 32%,rgba(8,14,26,.78) 100%),url('${esc(ph.url)}')"`:""}>
+      <div class="hero-top"><span class="eyebrow">Next destination · ${String(np.order+1).padStart(2,"0")}</span>${dd!==null?`<span class="dday">${dd>0?"D-"+dd:"이번 달"}</span>`:""}</div>
+      <div class="hero-main"><span class="en">${esc(np.en)} · ${esc(np.country)}</span><h2>${esc(np.name)}</h2>
+        <div class="hfacts">${canWrite?`<label class="fact" for="monthInput"><span>출발</span>${/^\d{4}-\d{2}$/.test(np.month||"")?`${np.month.slice(0,4)}.${np.month.slice(5)}`:"정하기"}<input id="monthInput" class="ghost" type="month" value="${esc(np.month||"")}" aria-label="출발 월"></label>`:`<span class="fact"><span>출발</span>${esc(np.month||"미정")}</span>`}<span class="fact"><span>최적기</span>${rangeLabel(np.bestMonths)}</span><span class="fact"><span>출발지</span>${esc(prev?.name||"싱가포르")}</span></div></div>
+      ${ph&&ph.credit?`<span class="credit">${esc(ph.credit)}</span>`:""}
+    </article>`;
     // plan
     const todo=(np.checklist&&np.checklist.length?np.checklist:DEFAULT_TODO.map(x=>({...x,d:false})));
     const done=todo.filter(x=>x.d).length;
     const running=gen.state==="running"&&gen.id===np.id;
     const genBar=running?`<div class="gen"><span class="spin" aria-hidden="true"></span><span>Claude가 ${esc(np.name)} 맞춤 계획과 경비를 짜고 있어요…</span><button type="button" class="link" id="genStop">멈추기</button></div>`
       :(gen.id===np.id&&gen.state==="error"?`<div class="gen err">${esc(gen.msg)}</div>`:"");
-    const by=np.planBy?`<span class="k">${np.planBy==="claude"?"✨ Claude 맞춤 추천":"✨ 맞춤 추천"}</span>`:`<span class="k">기본 체크리스트</span>`;
-    $("#planBox").innerHTML=`${genBar}<div class="box-head"><h2>준비 계획</h2><span class="k">${done}/${todo.length} 완료</span></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-6px 0 10px;flex-wrap:wrap">${by}${sampler&&canWrite&&!running?`<button type="button" class="link" id="genBtn">${np.planBy?"추천 다시 받기":"✨ 맞춤 추천 받기"}</button>`:""}</div>
-      <div class="progress"><span style="width:${todo.length?done/todo.length*100:0}%"></span></div>
-      <div class="todo">${todo.map((x,i)=>`<label><input type="checkbox" id="todo-${i}" data-todo="${i}" ${x.d?"checked":""} ${canWrite?"":"disabled"}><span class="t">${esc(x.t)}${x.s?`<small>${esc(x.s)}</small>`:""}</span><span class="when">${esc(x.w||"")}</span></label>`).join("")}</div>
-      ${canWrite?`<div style="display:flex;justify-content:flex-end;margin-top:8px"><button type="button" class="btn" id="doneTrip">다녀왔어요 → 다음 여행지로</button></div>`:""}`;
+    const undone=todo.map((x,i)=>({...x,i})).filter(x=>!x.d),shown=planOpen?todo.map((x,i)=>({...x,i})):undone.slice(0,4);
+    const pctDone=todo.length?done/todo.length:0,C=2*Math.PI*17;
+    $("#planBox").innerHTML=`${genBar}<div class="box-head"><div><span class="lbl">Checklist</span><h2>떠나기 전 준비</h2></div>
+      <svg class="ring" viewBox="0 0 44 44" role="img" aria-label="${done}/${todo.length} 완료"><circle cx="22" cy="22" r="17" class="ring-bg"/><circle cx="22" cy="22" r="17" class="ring-fg" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pctDone)}" transform="rotate(-90 22 22)"/><text x="22" y="22">${done}/${todo.length}</text></svg></div>
+      <div class="todo">${shown.length?shown.map(x=>`<label><input type="checkbox" id="todo-${x.i}" data-todo="${x.i}" ${x.d?"checked":""} ${canWrite?"":"disabled"}><span class="t">${esc(x.t)}</span><span class="when">${esc(x.w||"")}</span></label>`).join(""):`<p class="k" style="margin:4px 0">준비를 모두 마쳤어요.</p>`}</div>
+      <div class="rowlinks">${todo.length>4||planOpen?`<button type="button" class="link" id="planMore">${planOpen?"접기":`전체 ${todo.length}개 보기`}</button>`:"<span></span>"}${sampler&&canWrite&&!running?`<button type="button" class="link subtle" id="genBtn">${ic("spark")}${np.planBy?"다시 추천받기":"맞춤 추천"}</button>`:""}</div>
+      ${np.tip?`<details class="tipd"><summary>현지 팁</summary><p>${esc(np.tip)}</p></details>`:""}
+      ${canWrite&&planOpen?`<div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="btn" id="doneTrip">다녀왔어요, 다음 여행지로</button></div>`:""}`;
     // budget
     const lines=budgetOf(np), sub=lines.reduce((a,x)=>a+num(x.amt),0), buf=sub*num(np.bufferPct??10)/100, total=sub+buf;
     const mu=monthsUntil(np.month), remaining=Math.max(0,total-num(np.saved));
-    $("#budgetBox").innerHTML=`<div class="box-head"><h2>예상 경비</h2>${canWrite?`<button type="button" class="link" id="editBudget">${editingBudget?"닫기":"수정"}</button>`:""}</div>
-      <div class="btotal"><div><span class="k">${esc(np.name)} 한 달 · 1인</span><b>${money(total)}</b><span class="k">${other(total)}</span></div>
-      <div class="save-pill"><span class="k">${mu?`출발까지 ${mu}개월, 매달`:"출발 월을 정하면 계산돼요"}</span><b style="display:block">${mu?money(remaining/mu):"-"}</b>${num(np.saved)?`<span class="k">모은 돈 ${money(num(np.saved))}</span>`:""}</div></div>
-      ${lines.map(x=>`<div class="bline"><span class="ic" aria-hidden="true">${ICONS[x.k]||"•"}</span><span class="n">${esc(x.label)}${x.sub?`<small>${esc(x.sub)}</small>`:""}</span><span class="a">${money(num(x.amt))}<small>${other(num(x.amt))}</small></span></div>`).join("")}
-      <div class="bline"><span class="ic" aria-hidden="true">🛟</span><span class="n">예비비 ${num(np.bufferPct??10)}%</span><span class="a">${money(buf)}<small>${other(buf)}</small></span></div>
-      ${editingBudget?`<form class="edit" id="budgetForm">${lines.map((x,i)=>`<label>${esc(x.label)} (USD)<input id="b-${i}" name="b${i}" type="number" min="0" step="any" inputmode="decimal" value="${num(x.amt)}"></label>`).join("")}<label>예비비 %<input id="b-buf" name="buf" type="number" min="0" step="1" value="${num(np.bufferPct??10)}"></label><label>모은 돈 (USD)<input id="b-saved" name="saved" type="number" min="0" step="any" value="${num(np.saved)}"></label><div class="btns"><button type="submit" class="btn primary">저장</button></div></form>`:""}
-      ${np.budgetNote?`<p class="k" style="margin:10px 0 0">${esc(np.budgetNote)}</p>`:""}`;
+    const segs=[...lines.map(x=>({k:x.k,label:SHORT[x.k]||x.label,amt:num(x.amt)})),{k:"buf",label:"예비비",amt:buf}].filter(x=>x.amt>0);
+    $("#budgetBox").innerHTML=`<div class="box-head"><div><span class="lbl">Budget · 1인 30일</span><h2>예상 경비</h2></div>${canWrite?`<button type="button" class="link" id="editBudget">${editingBudget?"닫기":"수정"}</button>`:""}</div>
+      <div class="btotal"><b>${money(total)}</b><span class="k">${other(total)}</span></div>
+      <div class="sbar" role="img" aria-label="경비 구성">${segs.map((x,i)=>`<i style="flex:${x.amt};background:var(--c${i%7+1})"></i>`).join("")}</div>
+      <div class="legend">${segs.map((x,i)=>`<span><i style="background:var(--c${i%7+1})"></i>${esc(x.label)}<b>${money(x.amt)}</b></span>`).join("")}</div>
+      <div class="save-row"><span>${mu?`출발까지 ${mu}개월`:"출발 월을 정하면"}</span><b>${mu?`매달 ${money(remaining/mu)}`:"월 저축액을 알려 드려요"}</b></div>
+      ${!editingBudget?`<button type="button" class="link" id="budMore" style="margin-top:10px">${budOpen?"항목 접기":"항목별 보기"}</button>`:""}
+      ${budOpen&&!editingBudget?lines.map(x=>`<div class="bline"><span class="ic" aria-hidden="true">${ICONS[x.k]||ic("grid")}</span><span class="n">${esc(x.label)}</span><span class="a">${money(num(x.amt))}</span></div>`).join("")+`<div class="bline"><span class="ic" aria-hidden="true">${ic("shield")}</span><span class="n">예비비 ${num(np.bufferPct??10)}%</span><span class="a">${money(buf)}</span></div>`:""}
+      ${editingBudget?`<form class="edit" id="budgetForm">${lines.map((x,i)=>`<label>${esc(x.label)} (USD)<input id="b-${i}" name="b${i}" type="number" min="0" step="any" inputmode="decimal" value="${num(x.amt)}"></label>`).join("")}<label>예비비 %<input id="b-buf" name="buf" type="number" min="0" step="1" value="${num(np.bufferPct??10)}"></label><label>모은 돈 (USD)<input id="b-saved" name="saved" type="number" min="0" step="any" value="${num(np.saved)}"></label><div class="btns"><button type="submit" class="btn primary">저장</button></div></form>`:""}`;
     if(sampler&&canWrite&&!np.planBy&&!autoTried.has(np.id)&&gen.state!=="running"){autoTried.add(np.id);setTimeout(()=>generate(np.id),0)}
     // after
     const after=all.filter(p=>p.status!=="done"&&(p.order??0)>(np.order??0)).slice(0,6);
-    $("#after").innerHTML=after.map(p=>`<div class="mini">${p.photo&&String(p.photo.url||"").startsWith("/_blob/")?`<div class="thumb" style="background-image:url('${esc(p.photo.url)}')"></div>`:""}<span class="no">#${p.order+1} · ${esc(p.country)}</span><b>${esc(p.name)}</b>${strip(p)}<span class="k">추천 ${rangeLabel(p.bestMonths)}</span></div>`).join("");
+    $("#after").innerHTML=after.map(p=>`<a class="mini" href="#route"><div class="thumb" ${p.photo&&String(p.photo.url||"").startsWith("/_blob/")?`style="background-image:url('${esc(p.photo.url)}')"`:""}></div><span class="no">${String(p.order+1).padStart(2,"0")} · ${esc(p.country)}</span><b>${esc(p.name)}</b><span class="k">${rangeLabel(p.bestMonths)}</span></a>`).join("");
   }
   // route
   const list=all.filter(p=>!monthFilter||(p.bestMonths||[]).includes(monthFilter));
@@ -355,7 +555,7 @@ function render(){
 
 /* ---------- 최저가 (stage 2) ---------- */
 let dealCfg={on:false,dealPct:20},dealLogOpen="";
-const KIND={flight:{ic:"✈️",t:"항공권",unit:"편도 1인"},stay:{ic:"🏠",t:"한 달 숙소",unit:"30일 1인"}};
+const KIND={flight:{ic:"plane",t:"항공권",unit:"편도 1인"},stay:{ic:"bed",t:"한 달 숙소",unit:"30일 1인"}};
 function tripMonth(p){if(/^\d{4}-\d{2}$/.test(p.month||""))return p.month;const now=new Date();const m=(p.bestMonths||[])[0]||now.getMonth()+2;let y=now.getFullYear();if(m<=now.getMonth()+1)y++;return `${y}-${String(m).padStart(2,"0")}`}
 function monthName(m){const [y,mm]=m.split("-");return `${y}년 ${Number(mm)}월`}
 function dealState(d,pct){if(!d||!num(d.typical)||!d.best||!num(d.best.price))return null;const off=Math.round((1-num(d.best.price)/num(d.typical))*100);return {off,deal:off>=pct,good:off>0&&off<pct}}
@@ -382,16 +582,16 @@ function rangeBar(d,pct){
 }
 function dealCard(kind,p,prev,pct){
   const d=(p.deals||{})[kind]||{},st=dealState(d,pct),K=KIND[kind];
-  const badge=st?(st.deal?`<span class="badge deal">평소보다 ${st.off}% 싸요!</span>`:st.good?`<span class="badge good">평소보다 ${st.off}% 저렴</span>`:`<span class="badge">평소 수준</span>`):`<span class="badge">아직 검색 전</span>`;
+  const badge=st?(st.deal?`<span class="badge deal">−${st.off}%</span>`:st.good?`<span class="badge good">−${st.off}%</span>`:`<span class="badge">평소 수준</span>`):`<span class="badge">검색 전</span>`;
   const hist=(Array.isArray(d.history)?d.history:[]).slice(-6).reverse();
-  return `<div class="box"><div class="box-head"><h2>${K.ic} ${K.t}</h2>${badge}</div>
-    <div class="pricebig"><div><span class="k">지금 찾은 최저가 · ${K.unit}</span><b>${d.best&&num(d.best.price)?money(num(d.best.price)):"-"}</b>${d.best&&num(d.best.price)?`<span class="k">${other(num(d.best.price))}</span>`:""}</div>
+  return `<div class="box"><div class="box-head"><h2 class="ih">${ic(K.ic)}${K.t}</h2>${badge}</div>
+    <div class="pricebig"><div><span class="k">최저가 · ${K.unit}</span><b>${d.best&&num(d.best.price)?money(num(d.best.price)):"-"}</b>${d.best&&num(d.best.price)?`<span class="k">${other(num(d.best.price))}</span>`:""}</div>
       <div style="text-align:right"><span class="k">평소 가격</span><b style="font-size:1.1rem">${num(d.typical)?money(num(d.typical)):"-"}</b><span class="k">${num(d.typical)?other(num(d.typical)):""}</span></div></div>
-    ${d.best?.src?`<p class="k" style="margin:6px 0 0">📍 ${esc(d.best.src)}${d.best.note?` · ${esc(d.best.note)}`:""}</p>`:""}
+    ${d.best?.src?`<p class="k" style="margin:6px 0 0">${esc(d.best.src)}${d.best.note?` · ${esc(d.best.note)}`:""}</p>`:""}
     ${num(d.typical)?rangeBar(d,pct):""}
     <div class="golinks">${links(kind,p,prev).map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>
     ${hist.length?`<div class="hist">${hist.map(h=>`<div><span class="k">${esc(String(h.at||"").slice(5,10).replace("-","/"))}</span><span class="src">${esc(h.src||"")}${h.by==="me"?" · 직접 기록":""}</span><b>${money(num(h.price))}</b></div>`).join("")}</div>`:""}
-    ${canWrite?(dealLogOpen===kind?`<form class="logp" data-log="${kind}"><input name="price" type="number" min="1" step="any" inputmode="decimal" placeholder="가격 (USD)" required aria-label="찾은 가격 USD"><input name="src" maxlength="60" placeholder="어디서? 예: AirAsia 1/8" aria-label="출처"><button class="btn primary" type="submit">기록</button></form>`:`<div style="text-align:right;margin-top:8px"><button type="button" class="link" data-logopen="${kind}">+ 내가 찾은 가격 기록하기</button></div>`):""}
+    ${canWrite?(dealLogOpen===kind?`<form class="logp" data-log="${kind}"><input name="price" type="number" min="1" step="any" inputmode="decimal" placeholder="가격 (USD)" required aria-label="찾은 가격 USD"><input name="src" maxlength="60" placeholder="어디서? 예: AirAsia 1/8" aria-label="출처"><button class="btn primary" type="submit">기록</button></form>`:`<div style="text-align:right;margin-top:8px"><button type="button" class="link" data-logopen="${kind}">+ 찾은 가격 기록</button></div>`):""}
   </div>`;
 }
 function renderDeals(np){
@@ -402,19 +602,19 @@ function renderDeals(np){
   const checked=dl.checkedAt?new Date(dl.checkedAt):null;
   // home strip
   if(on&&(fs||ss)){const bestOff=Math.max(fs?.off??-99,ss?.off??-99);
-    strip.innerHTML=`<a class="dealstrip ${hot.length?"on":""}" href="#deals"><span class="ic" aria-hidden="true">${hot.length?"🔥":"🔎"}</span><span>${hot.length?`<b>${esc(np.name)} ${hot.map(h=>`${h[0]} ${h[1]}%`).join(" · ")} 싸요!</b>`:`<b>${esc(np.name)} 최저가 확인 중</b>`}<small>${dl.flight?.best?`항공 ${money(num(dl.flight.best.price))}`:""}${dl.stay?.best?` · 숙소 ${money(num(dl.stay.best.price))}/월`:""}${bestOff>0&&!hot.length?` · 평소보다 최대 ${bestOff}% 저렴`:""}</small></span><span class="go">보기 ›</span></a>`}
-  else strip.innerHTML=on?"":`<a class="dealstrip" href="#deals"><span class="ic" aria-hidden="true">✈️</span><span><b>${esc(np.name)} 최저가 찾기</b><small>켜 두면 Claude가 매일 항공권과 한 달 숙소를 찾아봐요</small></span><span class="go">켜기 ›</span></a>`;
-  el.innerHTML=`<div class="dealhead"><span class="k">최저가 찾기 · 다음 여행지만</span><h2>${esc(np.name)}</h2>
+    strip.innerHTML=`<a class="dealstrip ${hot.length?"on":""}" href="#deals"><span class="ic" aria-hidden="true">${ic(hot.length?"flame":"search")}</span><span>${hot.length?`<b>${esc(np.name)} ${hot.map(h=>`${h[0]} ${h[1]}%`).join(" · ")} 싸요!</b>`:`<b>${esc(np.name)} 최저가 확인 중</b>`}<small>${dl.flight?.best?`항공 ${money(num(dl.flight.best.price))}`:""}${dl.stay?.best?` · 숙소 ${money(num(dl.stay.best.price))}/월`:""}${bestOff>0&&!hot.length?` · 평소보다 최대 ${bestOff}% 저렴`:""}</small></span><span class="go">보기</span></a>`}
+  else strip.innerHTML=on?"":`<a class="dealstrip" href="#deals"><span class="ic" aria-hidden="true">${ic("plane")}</span><span><b>최저가 알림</b><small>항공권·한 달 숙소</small></span><span class="go">켜기</span></a>`;
+  el.innerHTML=`<div class="dealhead"><span class="lbl">Best fares</span><h2>${esc(np.name)}</h2>
       <div class="route"><span>${esc(prev?.name||"싱가포르")} ${esc(prev?.airport||"SIN")}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l20-7-20-7 4 7-4 7z"/></svg><span>${esc(np.airport||"")} · ${monthName(tripMonth(np))}</span></div></div>
-    <div class="box"><div class="box-head" style="margin-bottom:6px"><h2>🔔 최저가 찾기</h2>
+    <div class="box"><div class="box-head" style="margin-bottom:6px"><h2>매일 최저가 알림</h2>
       ${canWrite?`<button type="button" class="seg" id="dealToggle" role="switch" aria-checked="${on}" style="border:0;cursor:pointer;padding:3px"><span style="padding:4px 12px;border-radius:8px;font-weight:700;font-size:.82rem;${on?"background:var(--sea);color:var(--on-accent)":"color:var(--muted)"}">${on?"켜짐":"꺼짐"}</span></button>`:`<span class="k">${on?"켜짐":"꺼짐"}</span>`}</div>
-      <p class="k" style="margin:0">${on?`Claude가 매일 아침(싱가포르 시간) 항공권과 한 달 숙소를 검색해서 여기 띄워 드려요. 평소 가격보다 ${pct}% 이상 싸면 빨간 배지로 알려 드려요.`:"켜면 Claude가 매일 이 여행지의 항공권과 한 달 숙소를 검색해서, 평소 가격보다 확실히 싼 게 있는지 알려 드려요."}</p>
-      ${on?`<div class="thr" style="margin-top:10px"><span class="k">알림 기준</span>${[10,20,30].map(v=>`<button type="button" class="fchip" data-pct="${v}" aria-pressed="${pct===v}" ${canWrite?"":"disabled"}>${v}% 이상 싸면</button>`).join("")}</div>`:""}
+      <p class="k" style="margin:0">${on?`매일 아침 검색 · 평소보다 ${pct}% 이상 싸면 표시`:"켜면 매일 아침 항공권과 숙소를 찾아봐요"}</p>
+      ${on?`<div class="thr" style="margin-top:10px"><span class="k">기준</span>${[10,20,30].map(v=>`<button type="button" class="fchip" data-pct="${v}" aria-pressed="${pct===v}" ${canWrite?"":"disabled"}>${v}%</button>`).join("")}</div>`:""}
       ${checked?`<p class="k" style="margin:8px 0 0">마지막 검색: ${checked.toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}${dl.checkedBy==="claude"?" · Claude":""}</p>`:""}</div>
-    ${on?(hot.length?`<div class="hot"><span class="big" aria-hidden="true">🔥</span><span>평소보다 ${hot.map(h=>`${h[0]} ${h[1]}%`).join(", ")} 싸요! 아래 링크에서 원하는 날짜 가격을 확인해 보세요.</span></div>`:(fs||ss)?`<div class="calm"><span aria-hidden="true">🙂</span><span>아직 평소보다 ${pct}% 이상 싼 가격은 없어요. 매일 다시 찾아볼게요.</span></div>`:""):""}
+    ${on?(hot.length?`<div class="hot"><span class="big" aria-hidden="true">${ic("flame")}</span><span>${hot.map(h=>`${h[0]} −${h[1]}%`).join(" · ")}</span></div>`:(fs||ss)?`<div class="calm"><span>아직 큰 할인은 없어요</span></div>`:""):""}
     ${dealCard("flight",np,prev,pct)}${dealCard("stay",np,prev,pct)}
-    ${dl.summary?`<div class="box"><div class="box-head"><h2>💬 Claude 한마디</h2></div><p style="margin:0;font-size:.9rem">${esc(dl.summary)}</p></div>`:""}
-    <p class="note">가격은 검색 시점의 공개 시세라 실제 결제 금액과 다를 수 있어요. 항공권은 편도 1인, 숙소는 30일 1인 기준(USD)이에요.</p>`;
+    ${dl.summary?`<div class="box"><div class="box-head"><h2>Claude 메모</h2></div><p style="margin:0;font-size:.9rem">${esc(dl.summary)}</p></div>`:""}
+    <p class="note">검색 시점 공개 시세 기준</p>`;
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -479,7 +679,7 @@ function drawMap(){
   const L=fList();
   const lbls=(food.map?.labels||[]).map(l=>{const [x,y]=proj(l.lat,l.lng);return `<text class="lbl" x="${x}" y="${y+20*u}" font-size="${11*u}" stroke-width="${3*u}" text-anchor="middle">${esc(l.t)}</text>`}).join("");
   const pins=L.map((x,i)=>({x,i})).reverse().map(({x,i})=>{const [px,py]=proj(x.lat,x.lng),sel=food.sel===x.id,r=(sel?13:11)*u;
-    return `<g class="pin ${sel?"sel":""}" data-fpin="${esc(x.id)}" role="button" tabindex="0" aria-label="${i+1}. ${esc(x.name)}"><circle cx="${px}" cy="${py}" r="${r}" fill="${fcat(x.cat)[1]}"/>${x.saved?`<text x="${px+r*.9}" y="${py-r*.9}" font-size="${11*u}" style="fill:initial">⭐</text>`:""}<text x="${px}" y="${py}" font-size="${10*u}">${i+1}</text></g>`}).join("");
+    return `<g class="pin ${sel?"sel":""} ${x.michelin?"m":""}" data-fpin="${esc(x.id)}" role="button" tabindex="0" aria-label="${i+1}. ${esc(x.name)}"><circle cx="${px}" cy="${py}" r="${r}"/>${x.saved?`<circle cx="${px+r*.8}" cy="${py-r*.8}" r="${4*u}" class="savedot"/>`:""}<text x="${px}" y="${py}" font-size="${10*u}">${i+1}</text></g>`}).join("");
   let me="";if(food.me){const [mx,my]=proj(food.me.lat,food.me.lng);me=`<g class="me" aria-label="지금 있는 곳"><circle class="halo" cx="${mx}" cy="${my}" r="${18*u}"/><circle cx="${mx}" cy="${my}" r="${7*u}"/></g>`}
   svg.innerHTML=`<path class="land" d="${food.land}"/>${lbls}${me}${pins}`;
 }
@@ -487,8 +687,8 @@ function zoomFood(f){if(!food.view)return;food.view={...food.view,w:Math.min(600
 function selFood(id,center){food.sel=id;const x=food.items.find(i=>i.id===id);if(center&&x&&food.view){const [px,py]=proj(x.lat,x.lng);food.view={...food.view,cx:px,cy:py,w:Math.min(food.view.w,25)}}render();
   setTimeout(()=>{const el=document.getElementById("fc-"+id);if(el&&!center)el.scrollIntoView({behavior:"smooth",block:"center"});if(center)$("#fmap")?.scrollIntoView({behavior:"smooth",block:"center"})},30)}
 function gmaps(x,np){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(`${x.en||x.name}, ${np.en||np.name}`)}
-const MENUS=[["all","전체","🍽️"],["noodle","국수","🍜"],["rice","밥","🍛"],["seafood","해산물","🦐"],["nyonya","뇨냐","🥘"],["dimsum","딤섬·중식","🥟"],["dessert","디저트·커피","🍧"]];
-const MIC={star:["⭐ 미쉐린 1스타","star"],bib:["😋 빕 구르망","bib"],selected:["미쉐린 선정","sel"]};
+const MENUS=[["all","전체","grid"],["noodle","국수","bowl"],["rice","밥","rice"],["seafood","해산물","fish"],["nyonya","뇨냐","pot"],["dimsum","딤섬","dumpling"],["dessert","디저트","cup"]];
+const MIC={star:["미쉐린 1스타","star"],bib:["빕 구르망","bib"],selected:["미쉐린","sel"]};
 const SORTS=[["best","추천순"],["rating","평점순"],["reviews","리뷰 많은 순"],["near","가까운 순"]];
 function fscore(x){const g=x.g||{},r=num(g.r),n=num(g.n);let s=r&&n?(r*n+4.0*300)/(n+300):4.12;s+=({star:.5,bib:.3,selected:.15})[x.michelin]||0;return s}
 function renderFood(np){
@@ -496,33 +696,33 @@ function renderFood(np){
   if(!np){el.innerHTML=`<div class="box empty">다음 여행지가 정해지면 현지 맛집을 골라 드릴게요.</div>`;strip.innerHTML="";return}
   if(db&&food.place!==np.id)subFood(np.id);
   const all=food.items,saved=all.filter(x=>x.saved),L=fList(),M=MENUS.find(m=>m[0]===food.menu)||MENUS[0];
-  strip.innerHTML=all.length?`<a class="dealstrip" href="#food"><span class="ic" aria-hidden="true">${saved.length?"⭐":"🍜"}</span><span><b>${saved.length?`담아 둔 ${esc(np.name)} 맛집 ${saved.length}곳`:`${esc(np.name)}에서 오늘 뭐 먹지?`}</b><small>${saved.length?esc(saved.slice(0,3).map(x=>x.name).join(" · ")):"국수·밥·해산물… 메뉴를 고르면 평점 높은 곳을 골라 드려요"}</small></span><span class="go">맛집 ›</span></a>`:"";
+  strip.innerHTML=all.length?`<a class="dealstrip" href="#food"><span class="ic" aria-hidden="true">${ic(saved.length?"star":"bowl")}</span><span><b>${saved.length?`담아 둔 ${esc(np.name)} 맛집 ${saved.length}곳`:"오늘 뭐 먹지?"}</b><small>${saved.length?esc(saved.slice(0,3).map(x=>x.name).join(" · ")):`미쉐린·평점으로 고른 ${all.length}곳`}</small></span><span class="go">보기</span></a>`:"";
   const askRun=food.ask.state==="running";
   const meChips=(food.map?.labels||[]).map(l=>`<button type="button" class="fchip" data-fme="${esc(l.t)}" aria-pressed="${food.me?.label===l.t}">${esc(l.t)}</button>`).join("");
   const cnt=k=>all.filter(x=>k==="all"||x.menu===k).length;
   const top=L[0];
-  el.innerHTML=`<div class="foodhead"><span class="k">현지 맛집 · ${esc(np.name)}</span><h2>오늘 뭐 먹지? ${M[2]}</h2><span class="k">메뉴를 고르면 미쉐린과 구글 평점·리뷰가 많은 곳 순으로 골라 드려요.</span></div>
-    <div class="menugrid" role="group" aria-label="메뉴">${MENUS.map(m=>`<button type="button" class="menubtn" data-fmenu="${m[0]}" aria-pressed="${food.menu===m[0]}"><span aria-hidden="true">${m[2]}</span>${m[1]}<small>${cnt(m[0])}곳</small></button>`).join("")}</div>
-    ${top&&food.sort==="best"&&food.filter==="all"?`<button type="button" class="pick" data-fshow="${esc(top.id)}"><span class="k">${esc(M[0]==="all"?"오늘의 1순위":M[1]+" 1순위")}</span><b>${esc(top.name)}</b><span>${top.dish?"🍽️ "+esc(top.dish):""}</span><span class="pm">${top.michelin?`<span class="mic ${MIC[top.michelin][1]}">${MIC[top.michelin][0]}</span>`:""}${top.g?`<span class="gr">★ ${num(top.g.r).toFixed(1)} · 리뷰 ${num(top.g.n).toLocaleString("ko-KR")}</span>`:""}${top.dist!=null?`<span class="gr">${top.dist<1?Math.round(top.dist*1000)+"m":top.dist.toFixed(1)+"km"}</span>`:""}</span></button>`:""}
+  el.innerHTML=`<div class="foodhead"><span class="lbl">Eat like a local · ${esc(np.en||np.name)}</span><h2>오늘 뭐 먹지?</h2></div>
+    <div class="menugrid" role="group" aria-label="메뉴">${MENUS.map(m=>`<button type="button" class="menubtn" data-fmenu="${m[0]}" aria-pressed="${food.menu===m[0]}">${ic(m[2])}${m[1]}<small>${cnt(m[0])}</small></button>`).join("")}</div>
+    ${top&&food.sort==="best"&&food.filter==="all"?`<button type="button" class="pick" data-fshow="${esc(top.id)}"><span class="lbl">Top pick${M[0]==="all"?"":" · "+esc(M[1])}</span><b>${esc(top.name)}</b><span class="k">${top.dish?esc(top.dish):""}</span><span class="pm">${top.michelin?`<span class="mic ${MIC[top.michelin][1]}">${MIC[top.michelin][0]}</span>`:""}${top.g?`<span class="gr">${ic("star")}${num(top.g.r).toFixed(1)} <em>(${num(top.g.n).toLocaleString("ko-KR")})</em></span>`:""}${top.dist!=null?`<span class="gr">${top.dist<1?Math.round(top.dist*1000)+"m":top.dist.toFixed(1)+"km"}</span>`:""}</span></button>`:""}
     <div class="box mapbox"><svg id="fmap" class="map" role="img" aria-label="${esc(np.name)} ${esc(M[1])} 맛집 지도"></svg>
       <div class="mapctl"><button type="button" data-fzoom="0.6" aria-label="확대">+</button><button type="button" data-fzoom="1.6" aria-label="축소">−</button><button type="button" data-ffit="1" aria-label="전체 보기" style="font-size:.8rem">⤢</button></div>
-      <div class="maphint"><span>${food.me?"📍 "+esc(food.me.label):"지도를 탭하면 '지금 여기'로 찍혀요"}</span></div></div>
-    ${meChips?`<div class="box"><div class="box-head" style="margin-bottom:8px"><h2>📍 지금 어디쯤이에요?</h2>${food.me?`<button type="button" class="link" data-fme="">지우기</button>`:""}</div><div class="chips-row">${meChips}</div><p class="k" style="margin:8px 0 0">고르면 가까운 순으로 보여 드리고, 그 근처로 추천도 받을 수 있어요.</p></div>`:""}
-    <div class="box"><div class="box-head"><h2>${M[2]} ${esc(M[1])} 맛집</h2><span class="k">${L.length}곳</span></div>
+      <div class="maphint"><span>${food.me?esc(food.me.label)+" 기준":"지도를 탭해 내 위치 표시"}</span></div></div>
+    ${meChips?`<div class="box"><div class="box-head" style="margin-bottom:8px"><h2>지금 위치</h2>${food.me?`<button type="button" class="link" data-fme="">지우기</button>`:""}</div><div class="chips-row">${meChips}</div></div>`:""}
+    <div class="box"><div class="box-head"><h2>${esc(M[0]==="all"?"모든 맛집":M[1])}</h2><span class="k">${L.length}곳</span></div>
       <div class="chips-row" style="margin-bottom:6px">${SORTS.map(s=>`<button type="button" class="fchip" data-fsort="${s[0]}" aria-pressed="${food.sort===s[0]}">${s[1]}</button>`).join("")}</div>
-      <div class="chips-row" style="margin-bottom:8px"><button type="button" class="fchip" data-ffilter="all" aria-pressed="${food.filter==="all"}">모두</button><button type="button" class="fchip" data-ffilter="michelin" aria-pressed="${food.filter==="michelin"}">미쉐린만</button><button type="button" class="fchip" data-ffilter="local" aria-pressed="${food.filter==="local"}">현지인 위주</button><button type="button" class="fchip" data-ffilter="saved" aria-pressed="${food.filter==="saved"}">⭐ 담은 곳</button></div>
-      ${!food.loaded?`<div class="empty">불러오는 중이에요…</div>`:food.err?`<div class="empty">맛집을 불러오지 못했어요.</div>`:!L.length?`<div class="empty">${food.filter==="saved"?"아직 담은 곳이 없어요. ☆ 담기를 눌러 보세요.":"조건에 맞는 곳이 없어요. 아래에서 추천을 받아 보세요."}</div>`:
-      L.map((x,i)=>`<div class="fcard ${food.sel===x.id?"sel":""}" id="fc-${esc(x.id)}"><span class="no" style="background:${fcat(x.cat)[1]}">${i+1}</span><div style="min-width:0">
+      <div class="chips-row" style="margin-bottom:8px"><button type="button" class="fchip" data-ffilter="all" aria-pressed="${food.filter==="all"}">모두</button><button type="button" class="fchip" data-ffilter="michelin" aria-pressed="${food.filter==="michelin"}">미쉐린만</button><button type="button" class="fchip" data-ffilter="local" aria-pressed="${food.filter==="local"}">현지인 위주</button><button type="button" class="fchip" data-ffilter="saved" aria-pressed="${food.filter==="saved"}">담은 곳</button></div>
+      ${!food.loaded?`<div class="empty">불러오는 중이에요…</div>`:food.err?`<div class="empty">맛집을 불러오지 못했어요.</div>`:!L.length?`<div class="empty">${food.filter==="saved"?"아직 담은 곳이 없어요.":"조건에 맞는 곳이 없어요. 아래에서 추천을 받아 보세요."}</div>`:
+      L.map((x,i)=>`<div class="fcard ${food.sel===x.id?"sel":""}" id="fc-${esc(x.id)}"><span class="no ${x.michelin?"m":""}">${i+1}</span><div style="min-width:0">
         <h3>${esc(x.name)}<small>${esc(x.en||"")}</small></h3>
-        <div class="meta">${x.michelin&&MIC[x.michelin]?`<span class="mic ${MIC[x.michelin][1]}">${MIC[x.michelin][0]}</span>`:""}${x.g&&num(x.g.r)?`<span class="gr">★ ${num(x.g.r).toFixed(1)} · 리뷰 ${num(x.g.n).toLocaleString("ko-KR")}</span>`:""}<span>${esc(x.area||"")}${x.dist!=null?` · ${x.dist<1?Math.round(x.dist*1000)+"m":x.dist.toFixed(1)+"km"}`:""}</span><span>${"$".repeat(Math.min(3,Math.max(1,num(x.price)||1)))}</span>${x.crowd==="local"?`<span class="loc">현지인 위주</span>`:""}${x.by==="claude"?`<span class="ai">✨ AI 추천 · 확인 필요</span>`:""}</div>
-        ${x.dish?`<p class="dish">🍽️ ${esc(x.dish)}</p>`:""}${x.why?`<p>${esc(x.why)}</p>`:""}${x.when?`<p class="k" style="margin-top:4px">🕒 ${esc(x.when)}</p>`:""}
-        <div class="acts">${canWrite?`<button type="button" class="btn ${x.saved?"on":""}" data-fsave="${esc(x.id)}" aria-pressed="${!!x.saved}">${x.saved?"⭐ 담았어요":"☆ 담기"}</button><button type="button" class="btn ${x.been?"been":""}" data-fbeen="${esc(x.id)}" aria-pressed="${!!x.been}">${x.been?"✓ 가 봤어요":"가 봤어요"}</button>`:""}<button type="button" class="btn" data-fshow="${esc(x.id)}">지도</button><a class="btn" href="${esc(gmaps(x,np))}" target="_blank" rel="noopener">구글 지도 ↗</a></div></div></div>`).join("")}
+        <div class="meta">${x.michelin&&MIC[x.michelin]?`<span class="mic ${MIC[x.michelin][1]}">${MIC[x.michelin][0]}</span>`:""}${x.g&&num(x.g.r)?`<span class="gr">${ic("star")}${num(x.g.r).toFixed(1)} <em>(${num(x.g.n).toLocaleString("ko-KR")})</em></span>`:""}<span>${esc(x.area||"")}${x.dist!=null?` · ${x.dist<1?Math.round(x.dist*1000)+"m":x.dist.toFixed(1)+"km"}`:""}</span><span>${"$".repeat(Math.min(3,Math.max(1,num(x.price)||1)))}</span>${x.crowd==="local"?`<span class="loc">현지인 위주</span>`:""}${x.by==="claude"?`<span class="ai">AI 추천</span>`:""}</div>
+        ${x.dish?`<p class="dish">${esc(x.dish)}</p>`:""}${x.why&&food.sel===x.id?`<p class="why">${esc(x.why)}</p>`:""}
+        <div class="acts">${canWrite?`<button type="button" class="ibtn ${x.saved?"on":""}" data-fsave="${esc(x.id)}" aria-pressed="${!!x.saved}" aria-label="담기" title="담기">${ic("star")}</button><button type="button" class="ibtn ${x.been?"been":""}" data-fbeen="${esc(x.id)}" aria-pressed="${!!x.been}" aria-label="가 봤어요" title="가 봤어요">${ic("check")}</button>`:""}<button type="button" class="ibtn" data-fshow="${esc(x.id)}" aria-label="지도에서 보기" title="지도에서 보기">${ic("pin")}</button><a class="ibtn wide" href="${esc(gmaps(x,np))}" target="_blank" rel="noopener">${ic("ext")}구글 지도</a></div></div></div>`).join("")}
     </div>
-    <div class="box"><div class="box-head"><h2>✨ 더 추천받기</h2></div>
+    <div class="box"><div class="box-head"><h2 class="ih">${ic("spark")}더 찾아보기</h2></div>
       ${askRun?`<div class="gen"><span class="spin" aria-hidden="true"></span><span>Claude가 ${food.me?esc(food.me.label)+" 근처":esc(np.name)} ${esc(M[0]==="all"?"":M[1])} 맛집을 고르고 있어요…</span><button type="button" class="link" data-fstop="1">멈추기</button></div>`:food.ask.msg?`<div class="gen ${food.ask.state==="error"?"err":""}">${esc(food.ask.msg)}</div>`:""}
-      ${sampler&&canWrite?`<button type="button" class="btn primary" data-fask="1" ${askRun?"disabled":""}>${food.me?esc(food.me.label)+" 근처":esc(np.name)} ${esc(M[0]==="all"?"":M[1]+" ")}맛집 더 찾아 줘</button>`:`<p class="k" style="margin:0">${canWrite?"Claude 추천을 쓸 수 없는 화면이에요.":"보기 전용이라 추천을 받을 수 없어요."}</p>`}
-      <p class="k" style="margin:8px 0 0">앱 안의 Claude는 인터넷 검색을 못 해서 평점 없이 아는 곳만 골라요. 가기 전에 구글 지도에서 꼭 확인해 주세요.</p></div>
-    <p class="note">평점·리뷰 수는 구글 지도, 배지는 미쉐린 가이드 말레이시아 기준(2026-11-26 조사)이에요. 위치는 대략적이니 길 찾기는 구글 지도로 해 주세요. 지도 경계: geoBoundaries (CC BY 4.0).</p>`;
+      ${sampler&&canWrite?`<button type="button" class="btn primary" data-fask="1" ${askRun?"disabled":""}>${food.me?esc(food.me.label)+" 근처":esc(np.name)} ${esc(M[0]==="all"?"":M[1]+" ")}맛집 찾기</button>`:`<p class="k" style="margin:0">${canWrite?"Claude 추천을 쓸 수 없는 화면이에요.":"보기 전용이라 추천을 받을 수 없어요."}</p>`}
+      <p class="k" style="margin:8px 0 0">AI 추천은 평점 정보가 없어요. 가기 전 구글 지도로 확인하세요.</p></div>
+    <p class="note">평점 구글 지도 · 배지 미쉐린 가이드 (2026.11.26) · 지도 geoBoundaries CC BY 4.0</p>`;
   requestAnimationFrame(drawMap);
 }
 async function fUpdate(id,patch){const i=food.items.findIndex(x=>x.id===id);if(i<0)return;food.items[i]={...food.items[i],...patch};render();if(!db)return;try{await db.collection("food").doc(id).update({...patch,updatedAt:new Date().toISOString()})}catch(_){setStatus("저장하지 못했어요. 잠시 후 다시 시도해 주세요.")}}
@@ -637,6 +837,8 @@ document.addEventListener("click",e=>{
   if(b.dataset.m!==undefined){monthFilter=Number(b.dataset.m);buildChips();render();return}
   if(b.id==="genBtn"){const np=nextPlace();if(np)generate(np.id);return}
   if(b.id==="genStop"){genCtl?.abort();return}
+  if(b.id==="planMore"){planOpen=!planOpen;render();return}
+  if(b.id==="budMore"){budOpen=!budOpen;render();return}
   if(b.id==="editBudget"){editingBudget=!editingBudget;render();return}
   if(b.id==="doneTrip"){if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="정말 다녀왔나요? 한 번 더 누르면 넘어가요";clearTimeout(confirmTimer);confirmTimer=setTimeout(()=>render(),4000);return}const np=nextPlace();if(np)save(np.id,{status:"done"});return}
   if(b.dataset.undo){save(b.dataset.undo,{status:"idea"});return}
