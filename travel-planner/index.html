@@ -1,7 +1,7 @@
 <title>버킷리스트 여행 예산</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap">
 <style>
 /* Layout: mobile-first column. Home = next destination hero + plan checklist + budget for that trip only + "after that" carousel. Floating bottom tab bar like the user's portfolio app. */
 :root{
@@ -213,7 +213,7 @@ form.logp input{font:inherit;font-size:.85rem;color:var(--fg);background:var(--s
   --on-accent:#ffffff; --nav:rgba(18,26,43,.94); --navfg:rgba(255,255,255,.62); --shadow:0 10px 30px rgba(18,26,43,.18);
   --mapsea:#dde6ee; --mapland:#fbfbfc; --maplandedge:#cbd3de; --mic:#b3121e;
   --c1:#121a2b; --c2:#0d6e78; --c3:#b08d57; --c4:#5b6b86; --c5:#9db8bf; --c6:#d8c6a4; --c7:#c9ced8;
-  --f:"IBM Plex Sans KR",system-ui,-apple-system,sans-serif; --fd:"Noto Serif KR","IBM Plex Sans KR",Georgia,serif;
+  --f:"Manrope","IBM Plex Sans KR",system-ui,-apple-system,sans-serif; --fd:"Playfair Display","Noto Serif KR","IBM Plex Sans KR",Georgia,serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0b111c; --box:#141c2b; --fg:#eef1f6; --muted:#98a1b3; --line:#233046; --soft:#1a2335;
@@ -254,8 +254,8 @@ body{font-size:15px;letter-spacing:-.005em}
 .fchip{border-radius:99px;font-size:.78rem;padding:5px 12px;color:var(--muted)}
 .fchip[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 /* hero */
-.hero{border-radius:24px;padding:20px;min-height:400px;background:linear-gradient(165deg,var(--sky1),var(--sky2));color:#fff;justify-content:space-between;box-shadow:0 18px 40px -18px rgba(18,26,43,.55)}
-.hero.photo{min-height:440px}
+.hero{border-radius:24px;padding:20px;min-height:280px;background:linear-gradient(165deg,var(--sky1),var(--sky2));color:#fff;justify-content:space-between;box-shadow:0 18px 40px -18px rgba(18,26,43,.55)}
+.hero.photo{min-height:310px}
 .hero svg.scene{display:none}
 .hero-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hero .eyebrow{background:none;padding:0;color:rgba(255,255,255,.88);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600}
